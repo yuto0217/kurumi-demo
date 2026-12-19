@@ -1,0 +1,365 @@
+import type { Content } from './types'
+
+/** English. Translated from ja.ts (same facts only). Readings of names to be confirmed with the inn */
+export const en: Content = {
+  meta: {
+    title: 'Hakuba Goryu Pension Kurumi | A small pension with Italian-French cuisine at the foot of Hakuba Goryu (sample site)',
+    description:
+      'A sample website for Hakuba Goryu Pension Kurumi in Kamishiro, Hakuba, Nagano. A small pension in the forest at the foot of Hakuba Goryu and Hakuba47, with the chef’s Italian-French cuisine, private baths and a basement lounge.',
+  },
+  demo: {
+    notice: 'This website is a sample created for a proposal.',
+  },
+  innName: 'Pension Kurumi',
+  area: 'HAKUBA GORYU',
+  nav: {
+    home: 'Home',
+    cuisine: 'Dining',
+    rooms: 'Rooms',
+    plans: 'Plans',
+    facilities: 'Facilities',
+    onsen: 'Hot Springs',
+    sightseeing: 'Things to Do',
+    guide: 'Before You Book',
+    access: 'Access',
+    faq: 'FAQ',
+    story: 'Our Story',
+    news: 'Journal',
+  },
+  pages: {
+    cuisine: { title: 'Dining', lead: 'Dinner is the chef’s Italian-French creative cuisine, with vegetables from our own garden and from Hakuba.' },
+    rooms: { title: 'Rooms', lead: 'Twin rooms and rooms for up to four. Nine rooms in all.' },
+    plans: { title: 'Stay plans', lead: '' },
+    facilities: { title: 'Facilities', lead: 'Private baths and a basement lounge.' },
+    onsen: { title: 'Baths', lead: '' },
+    sightseeing: { title: 'Things to do', lead: 'Skiing in winter; hot-air balloons, stargazing and beetle hunting in summer.' },
+    guide: { title: 'Before you book', lead: 'A few things we would like you to know before booking.' },
+    access: { title: 'Access', lead: 'About 2 minutes by car to Hakuba Goryu Ski Resort, and about 10 minutes on foot from Goryu bus stop or Kamishiro Station.' },
+    faq: { title: 'FAQ', lead: 'Frequently asked questions. Please feel free to call us with anything else.' },
+    story: { title: 'Our story', lead: 'The story of a small, homely pension in the Hakuba Goryu forest.' },
+    news: { title: 'News', lead: 'News and seasonal notes from the pension.' },
+  },
+  ui: {
+    menu: 'Menu',
+    skip: 'Skip to content',
+    reserveCta: 'Check availability',
+    more: 'Learn more',
+    roomCta: 'Check availability for this room',
+    call: 'Call',
+  },
+  home: {
+    title: ['At the foot of Hakuba Goryu,', 'Italian-French cuisine.'],
+    message: {
+      heading: 'A small pension in the forest\nat the foot of Hakuba Goryu and Hakuba47',
+      body: [
+        'Kurumi is a nine-room pension in the Hakuba Goryu forest, about 2 minutes by car from Hakuba Goryu and Hakuba47 ski resorts.',
+        'Dinner is the chef’s Italian-French creative cuisine, made with tomatoes and zucchini from our garden and vegetables from Shinshu and Hakuba, finished with a homemade dessert.',
+        'The baths can be locked from inside for private use. The basement lounge has a large sofa and an 80-inch screen.',
+        'Enjoy Hakuba all year round: skiing in winter, and hot-air balloons, stargazing and beetle hunting in summer.',
+      ],
+      signature: 'Hakuba Goryu Pension Kurumi',
+    },
+    cards: {
+      story: 'The story of a small pension in the Hakuba Goryu forest.',
+      cuisine: 'The chef’s Italian-French cuisine, through to a homemade dessert.',
+      rooms: 'Twin rooms and rooms for up to four.',
+      facilities: 'Private baths and a basement lounge with an 80-inch screen.',
+      sightseeing: 'Skiing in winter; hot-air balloons and stars in summer.',
+      guide: 'Bath hours and pick-up service. Please read before booking.',
+      access: 'About 2 minutes by car to Hakuba Goryu Ski Resort.',
+    },
+    location: {
+      heading: 'At the foot of Hakuba Goryu and Hakuba47',
+      rows: [
+        { label: 'To Hakuba Goryu / Hakuba47 (by car)', value: 'About 2 min' },
+        { label: 'From Goryu bus stop / JR Kamishiro Station', value: 'About 10 min on foot' },
+        { label: 'From Azumino IC (by car)', value: 'About 60 min' },
+      ],
+    },
+  },
+  story: {
+    chapters: [
+      {
+        title: 'A small pension in the Hakuba Goryu forest',
+        body: ['Kurumi is a nine-room pension in the forest at the foot of Hakuba Goryu and Hakuba47. Most rooms suit families and friends, and we value a homely welcome.'],
+      },
+      {
+        title: 'The chef’s Italian-French cuisine',
+        body: ['Dinner is the chef’s own Italian-French creative cuisine, generous in portion, made with seasonal ingredients such as tomatoes, cucumbers and zucchini from our pesticide-free garden and vegetables from Shinshu and Hakuba. It ends with a homemade dessert.'],
+      },
+      {
+        title: 'Private baths and a basement lounge',
+        body: ['There are two baths you can lock from inside for private use. The 16-tatami basement lounge has a large sofa and an 80-inch screen for films and karaoke.'],
+      },
+      {
+        title: 'Slopes in winter, sky and forest in summer',
+        body: ['In winter, the Hakuba Goryu and Hakuba47 slopes are right nearby. In summer we offer tethered hot-air balloon rides with the Hakuba mountains behind, stargazing tours and stag-beetle hunting with a guide.'],
+      },
+    ],
+  },
+  rooms: {
+    labels: { size: 'Size', beds: 'Beds', capacity: 'Guests', view: 'View', facilities: 'Facilities' },
+    priceFrom: 'From {price} per adult',
+    items: [
+      {
+        type: 'twin',
+        name: 'Twin room',
+        text: 'A Western-style room with two beds, ideal for two.',
+        size: '',
+        beds: '2 beds',
+        capacity: '1–2',
+        view: '',
+        facilities: ['Air conditioning', 'TV (satellite)', 'Fridge', 'Free Wi-Fi'],
+      },
+      {
+        type: 'family',
+        name: 'Family / group room',
+        text: 'Rooms with four or three beds, for families and friends.',
+        size: '',
+        beds: '3–4 beds',
+        capacity: '1–4',
+        view: '',
+        facilities: ['Air conditioning', 'TV (satellite)', 'Fridge', 'Free Wi-Fi'],
+      },
+    ],
+    amenities: {
+      heading: 'Amenities',
+      items: ['Shampoo, conditioner, body soap and hair dryer', 'Yukata robes', 'No toothbrushes or pajamas'],
+    },
+  },
+  cuisine: {
+    promises: [
+      'Dinner is the chef’s Italian-French creative cuisine',
+      'Vegetables from our garden and seasonal ingredients from Hakuba',
+      'A homemade dessert to finish',
+      'Please tell us about food allergies before booking',
+    ],
+    meals: [
+      {
+        name: 'Dinner',
+        style: 'In the dining room',
+        time: '',
+        text: 'The chef’s Italian-French creative cuisine, with seasonal ingredients and local vegetables, changing with the seasons. A generous meal followed by a homemade dessert.',
+      },
+      {
+        name: 'Breakfast',
+        style: 'In the dining room',
+        time: '',
+        text: 'Breakfast is also served in the dining room.',
+      },
+    ],
+    menu: {
+      heading: 'Sample dishes',
+      note: 'Menus change with the season and plan.',
+      items: ['Tomatoes, cucumbers and zucchini from our garden', 'Starters with Shinshu and Hakuba vegetables', 'The chef’s Italian-French dishes', 'Homemade dessert'],
+    },
+    allergy: {
+      heading: 'Allergies',
+      text: 'Please contact us about food allergies before booking.',
+    },
+  },
+  facilities: {
+    items: [
+      { name: 'Private baths', hours: '15:00–8:00 next morning', text: 'Two baths that you lock from inside and use privately, in turn.' },
+      { name: 'Basement lounge', hours: '', text: 'A 16-tatami lounge with a large sofa and an 80-inch screen, free for guests. Films and karaoke can be booked privately for a fee.' },
+      { name: 'Drying room', hours: '', text: 'For ski and snowboard wear and boots.' },
+      { name: 'Parking', hours: '', text: 'Free parking is available.' },
+    ],
+  },
+  plans: {
+    note: 'Prices are per adult per night, including tax, and vary by date and number of guests.',
+    perPerson: 'Per adult',
+    empty: 'There are no plans available at the moment.',
+    book: 'Book this plan',
+  },
+  access: {
+    address: '22385-3 Kamishiro, Hakuba-mura, Kitaazumi-gun, Nagano 399-9211',
+    map: 'Map',
+    mapQuery: '長野県北安曇郡白馬村神城22385-3',
+    routes: [
+      { label: 'By car', value: 'About 60 minutes from Azumino IC, Nagano IC or Itoigawa IC.' },
+      { label: 'By train / bus', value: 'About 10 minutes on foot from JR Kamishiro Station or Goryu bus stop. Direct highway buses run from Shinjuku to Hakuba.' },
+    ],
+    parking: { heading: 'Parking', text: 'Free parking. *Winter tires are required in winter.' },
+    shuttle: {
+      heading: 'Pick-up',
+      text: 'Pick-up may be available depending on the time. Please let us know when booking.',
+    },
+  },
+  sightseeing: {
+    spots: [
+      { name: 'Hakuba Goryu / Hakuba47', distance: 'About 2 min by car', text: 'The ski resorts right next to us. The ski shuttle stop is about 1 minute on foot.' },
+      { name: 'Hakuba Happo-one', distance: 'About 10–15 min by car', text: 'Hakuba’s best-known large ski resort.' },
+      { name: 'Hakuba Goryu Alpine Botanical Garden', distance: 'About 15 min by car', text: 'In summer, take the gondola up to see alpine flowers.' },
+    ],
+    course: {
+      heading: 'Summer in Hakuba',
+      lead: 'Summer activities we can arrange.',
+      steps: [
+        { time: 'Morning', title: 'Hot-air balloon', text: 'Rise into the sky on a tethered balloon with the Hakuba mountains behind.' },
+        { time: 'Daytime', title: 'River and forest', text: 'Rafting, canoeing, fishing and horse riding can be arranged.' },
+        { time: 'Night', title: 'Stars and beetles', text: 'Stargazing tours and guided stag-beetle hunting.' },
+      ],
+    },
+  },
+  guide: {
+    info: {
+      heading: 'Information',
+      items: [
+        { label: 'Check-in', value: 'From 15:00' },
+        { label: 'Check-out', value: 'By 10:00' },
+        { label: 'Baths', value: '15:00–8:00 (private)' },
+        { label: 'Payment', value: 'Credit cards and QR code payments accepted' },
+        { label: 'Groups', value: 'Exclusive use for groups of 20 or more' },
+      ],
+    },
+    cancel: {
+      heading: 'Cancellation policy',
+      items: [],
+      note: 'Please contact us for the cancellation policy.',
+    },
+    before: [
+      { title: 'Baths are private', text: 'Lock one of the two baths from inside and use it in turn.' },
+      { title: 'Winter tires in winter', text: 'If you come by car in winter, please use winter tires.' },
+      { title: 'No toothbrushes or pajamas', text: 'Please bring them if needed.' },
+    ],
+  },
+  faq: {
+    groups: [
+      {
+        heading: 'Rooms and baths',
+        items: [
+          { q: 'Can a family of four share a room?', a: 'Yes. We have rooms with four beds.' },
+          { q: 'Can we use the bath privately?', a: 'Yes. Lock either of the two baths from inside.' },
+        ],
+      },
+      {
+        heading: 'Access and activities',
+        items: [
+          { q: 'How close are the ski slopes?', a: 'About 2 minutes by car to Hakuba Goryu and Hakuba47. The ski shuttle stop is about 1 minute on foot.' },
+          { q: 'Is there anything to do in summer?', a: 'Yes. Hot-air balloon rides, stargazing tours and guided beetle hunting.' },
+        ],
+      },
+    ],
+  },
+  reserve: {
+    heading: 'Reservations and inquiries',
+    lead: 'You can also book or ask questions by phone.',
+    phoneLabel: 'Phone',
+    phone: '+81-261-75-3600',
+    hours: '',
+    online: 'Check availability online',
+    onlineNote: 'This is a sample site; bookings made here do not reach the pension.',
+  },
+  variants: {
+    a: {
+      hero: ['Hakuba mountains,', 'a pension in the woods.'],
+      concept: 'A small nine-room pension in the Hakuba Goryu forest, with the chef’s Italian-French cuisine.',
+      points: [
+        { title: 'At the foot of Hakuba Goryu and Hakuba47', body: 'A pension in the forest, about 2 minutes by car from the slopes.' },
+        { title: 'The chef’s Italian-French cuisine', body: 'Vegetables from our garden, through to a homemade dessert.' },
+        { title: 'Private baths and a basement lounge', body: 'Private baths, and a lounge with an 80-inch screen.' },
+      ],
+      roomsCatch: 'One room for the whole family.',
+      roomsLead: 'Twin rooms and rooms with three or four beds. Nine rooms in all.',
+      info: [
+        { label: 'Rooms', value: '9 (Western-style)' },
+        { label: 'Baths', value: 'Private (2)' },
+        { label: 'Check-in / out', value: '15:00 / 10:00' },
+        { label: 'Meals', value: 'Italian-French cuisine' },
+        { label: 'Payment', value: 'Cards, QR payments' },
+        { label: 'Parking', value: 'Free' },
+      ],
+    },
+    b: {
+      hero: 'Unwind in the Hakuba Goryu forest',
+      intro:
+        'At the foot of Hakuba Goryu and Hakuba47 stands a small nine-room pension in the forest. Ski in winter; ride a hot-air balloon or join a stargazing tour in summer. In the evening, the chef’s Italian-French cuisine with vegetables from our garden.',
+      closing: 'Surrounded by the Hakuba mountains, take your time with your family.',
+      roomText: 'Nine rooms: twin rooms, and rooms with three or four beds. Every room has air conditioning, a TV, a fridge and free Wi-Fi.',
+      closingTitle: 'A small pension in the Hakuba Goryu forest',
+      closingBody: [
+        'At the foot of Hakuba Goryu and Hakuba47 stands a small nine-room pension in the forest.',
+        'Dinner is the chef’s Italian-French cuisine, with tomatoes and zucchini from our garden and vegetables from Hakuba, through to a homemade dessert.',
+        'The baths are for private use, and the basement lounge has a large sofa for films.',
+        'Surrounded by the Hakuba mountains, take your time with your family.',
+      ],
+      articles: {
+        plans: { title: 'A night at Kurumi in Hakuba Goryu', text: 'Our stay plans and rates. You can also check availability for your dates here.' },
+        cuisine: { title: 'Garden vegetables, Italian-French cuisine', text: 'The chef’s own Italian-French cuisine with seasonal ingredients and vegetables from our garden, ending with a homemade dessert.' },
+        sightseeing: { title: 'To the slopes, to the sky', text: 'In winter, the Hakuba Goryu and Hakuba47 slopes. In summer, rise into the sky on a hot-air balloon.' },
+      },
+    },
+    c: {
+      cards: {
+        cuisine: 'The chef’s Italian-French cuisine.',
+        rooms: 'Rooms for the whole family.',
+        facilities: 'Private baths and a basement lounge.',
+        sightseeing: 'Skiing in winter, balloons and stars in summer.',
+        guide: 'Bath hours and pick-up service.',
+        access: 'About 2 minutes by car to the slopes.',
+        story: 'The story of a small pension in the woods.',
+      },
+    },
+  },
+  news: {
+    heading: 'News',
+    lead: 'News and seasonal notes from the inn.',
+    more: 'All news',
+    empty: 'No news yet.',
+    back: 'Back to home',
+    loadFailed: 'Could not load the news.',
+  },
+  footer: { credit: 'Made by Site Create (sample site for a proposal)', sitemap: 'Site map' },
+  booking: {
+    title: 'Reservation',
+    lead: 'Choose your dates on the calendar and book directly.',
+    demoNote: 'This is a sample site for a proposal. You can try booking, but it is not sent to the inn and no stay is confirmed.',
+    steps: ['Dates & plan', 'Your details', 'Confirm'],
+    plan: 'Plan',
+    guests: 'Guests',
+    guestsUnit: '{n}',
+    calendarHelp: 'Choose your check-in date',
+    pickCheckOut: 'Choose your check-out date',
+    legend: { available: 'Available', few: 'Few left', full: 'Full', closed: 'Closed' },
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    checkIn: 'Check-in',
+    checkOut: 'Check-out',
+    nights: '{n} night(s)',
+    maxNights: 'You can book up to {n} nights at a time.',
+    notSelected: 'Not selected',
+    total: 'Total (tax included)',
+    breakdown: '{price} × {guests} guest(s) × {nights} night(s)',
+    toGuestInfo: 'Enter your details',
+    back: 'Back',
+    toConfirm: 'Review',
+    submit: 'Book now',
+    submitting: 'Sending…',
+    required: 'Required',
+    form: {
+      name: 'Name',
+      namePlaceholder: 'e.g. Jane Smith',
+      email: 'Email',
+      phone: 'Phone',
+      arrival: 'Estimated arrival time',
+      arrivalUndecided: 'Not sure yet',
+      message: 'Requests (optional)',
+      messagePlaceholder: 'e.g. Two children (one elementary school, one preschool).',
+    },
+    confirmTitle: 'Review your booking',
+    done: {
+      title: 'Your booking has been received',
+      number: 'Booking number',
+      note: 'This is a sample site, so no confirmation email is sent and the inn is not notified.',
+      backHome: 'Back to home',
+    },
+    unavailable: 'Some of the selected nights are full or closed. Please choose other dates.',
+    errors: {
+      loadFailed: 'Could not load availability. Please try again later.',
+      full: 'Sorry, the selected dates have just become full. Please choose other dates.',
+      invalid: 'Please check your entries.',
+      generic: 'Could not send. Please try again later.',
+    },
+  },
+}

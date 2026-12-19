@@ -1,0 +1,354 @@
+@import 'tailwindcss';
+
+@theme {
+  /* 見出しは明朝体、本文はゴシック体 */
+  --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-sans: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+
+  /* 英字の添え字（ROOMS など）はセリフ体 */
+  --font-display: 'Cormorant Garamond', 'Noto Serif JP', serif;
+
+  /* 色の組み合わせは yama（山の緑 × 炭の茶）。奥飛騨の山あいの温泉の宿のため。色は OKLCH で指定する */
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.27 0.02 160);
+  --color-card: oklch(0.99 0.004 160);
+  --color-primary: oklch(0.42 0.06 160);
+  --color-primary-foreground: oklch(0.98 0.006 85);
+  /* ボタンを指したときなどの、ごく薄い色（セクションの背景には使わない） */
+  --color-secondary: oklch(0.95 0.02 160);
+  --color-muted-foreground: oklch(0.47 0.02 160);
+  /* 差し色（柿色）。予約ボタンと、ごく小さな強調だけに使う。白い文字とのコントラスト比 4.5:1 以上 */
+  --color-accent: oklch(0.48 0.08 55);
+  --color-accent-foreground: oklch(1 0 0);
+  --color-border: oklch(0.89 0.013 160);
+  --color-ring: var(--color-accent);
+  /* エラー・キャンセル・休館日の表示、カレンダーの日曜日 */
+  --color-danger: oklch(0.5 0.17 27);
+  /* 本文の文字に近い、濃い背景（写真の上・フッター）。primary をごく暗くした緑 */
+  --color-ink: oklch(0.24 0.035 160);
+  --color-ink-foreground: oklch(0.95 0.008 85);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    margin: 0;
+    letter-spacing: 0.03em;
+  }
+
+  :lang(en) {
+    letter-spacing: 0.01em;
+  }
+
+  /* 明朝体は、かなの字間を整える（palt）。本文は最後の行に1文字だけ残らないようにする */
+  .font-serif {
+    font-feature-settings: 'palt';
+  }
+
+  /* 英字の書体の数字は、高さのそろった形にする（01・電話番号） */
+  .font-display {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* 本文は text-wrap: pretty を使わない（iPhone の Safari では行の途中で短く切れることがあるため）。日本語の禁則は厳しめにする */
+  p,
+  dd,
+  li {
+    line-break: strict;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
+@layer components {
+  /* 見出しの上の英字（ROOMS など） */
+  .kicker {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--color-primary);
+  }
+
+  /* 見出しの下の短い直線 */
+  .heading-rule {
+    color: var(--color-primary);
+  }
+
+  /* 濃い背景・写真の上では、添え字と見出しの下の線を明るい色にする */
+  .on-dark .kicker,
+  .on-dark .heading-rule {
+    color: inherit;
+    opacity: 0.85;
+  }
+}
+
+/* スクロールでふわっと表示（ゆっくり減速する動き） */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 1100ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* 写真：画面に入ったら、幕が上がるように下から現れ、少し寄った状態から戻る（ui.tsx の Photo） */
+.photo-reveal {
+  clip-path: inset(12% 0 0 0);
+  opacity: 0.001;
+  transition:
+    clip-path 1400ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 900ms ease;
+}
+.photo-reveal > img {
+  transform: scale(1.08);
+  transition: transform 1800ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.photo-reveal-visible {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+.photo-reveal-visible > img {
+  transform: scale(1);
+}
+
+/* トップの大きな写真の上の言葉：読み込んだら順に浮かび上がる（--d で遅らせる） */
+.hero-in {
+  opacity: 0;
+  animation: hero-in 1600ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: var(--d, 300ms);
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* B案のトップ：下にスクロールしたら、ヘッダーを上からすべり込ませる */
+.header-in {
+  animation: header-in 500ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes header-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* 「下へ」の合図：細い線の中を光が流れる */
+.scroll-cue {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 3.5rem;
+  overflow: hidden;
+  background: color-mix(in oklab, currentColor 30%, transparent);
+}
+.scroll-cue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  animation: scroll-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* トップページの大きな写真を、ゆっくり寄っていく動きで見せる（動画の代わり） */
+.slow-zoom {
+  animation: slow-zoom 28s ease-in-out infinite alternate;
+}
+
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* 切り替わる写真の下の、細い進み具合の線（C案） */
+.slide-progress {
+  transform-origin: left;
+  animation: slide-progress 6s linear forwards;
+}
+
+@keyframes slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 画面いっぱいのメニュー：ふわっと開き、項目が上から順に現れる */
+.menu-in {
+  animation: menu-in 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+}
+.menu-item {
+  opacity: 0;
+  animation: hero-in 700ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: calc(80ms + var(--i, 0) * 45ms);
+}
+
+/* A案（星のや）：濃い色の区切りに、中央から広がる淡い光 */
+.glow-deep {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 40%, oklch(from var(--color-primary) calc(l + 0.08) c h / 0.55), transparent 70%),
+    oklch(from var(--color-ink) calc(l - 0.02) c h);
+}
+
+/* B案（アマン）：紙のような温かい白の地。区切りの色は少し濃い2段 */
+.theme-b {
+  --color-background: oklch(0.975 0.008 85);
+  --color-secondary: oklch(0.945 0.012 80);
+  --color-border: oklch(0.86 0.014 80);
+  --color-foreground: oklch(0.3 0.012 70);
+  --color-muted-foreground: oklch(0.47 0.012 70);
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+.theme-b .tone-2 {
+  background: oklch(0.95 0.012 82);
+}
+.theme-b .tone-3 {
+  background: oklch(0.91 0.018 78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-in {
+    animation: none;
+  }
+  .menu-item {
+    opacity: 1;
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .slow-zoom,
+  .header-in,
+  .scroll-cue::after,
+  .slide-progress {
+    animation: none;
+  }
+
+  .hero-in {
+    opacity: 1;
+    animation: none;
+  }
+
+  .reveal,
+  .photo-reveal,
+  .photo-reveal > img {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+}
+
+/* 横にスクロールするタブの右端を薄くして、まだ続きがあることを見せる（スマホ） */
+@media (width < 48rem) {
+  .fade-x {
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+  .fade-x.at-end {
+    mask-image: none;
+  }
+}
+
+/* 横スクロールのタブ：スクロールバーを見せない（指やトラックパッドで動かせる） */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * 写真を画面の端まで広げる（PC で写真を大きく見せる）。md: などと組み合わせて使う
+ * max-w-6xl（72rem）の枠の中から、画面の左端（bleed-left）・右端（bleed-right）まで写真を伸ばす。
+ * 枠の外へのはみ出し（スクロールバーの幅の分）は、区切りの overflow-x-clip で切る
+ */
+@utility bleed-left {
+  margin-left: calc(-1 * max(1.25rem, (100vw - 72rem) / 2));
+  width: calc(100% + max(1.25rem, (100vw - 72rem) / 2));
+  max-width: none;
+}
+@utility bleed-right {
+  margin-right: calc(-1 * max(1.25rem, (100vw - 72rem) / 2));
+  width: calc(100% + max(1.25rem, (100vw - 72rem) / 2));
+  max-width: none;
+}
+
+/*
+ * スマホで1行に収める見出し（ui.tsx の FitLine）。区切りの左右の余白（px-5 = 2.5rem）を引いた幅を文字数で割った大きさにし、
+ * 元の大きさ（--fit-max）より大きくはしない。広い画面では何もしない（元の大きさで「、」の後だけ折り返す）
+ */
+@media (width < 48rem) {
+  .fit-line {
+    display: block;
+    white-space: nowrap;
+    font-size: min(var(--fit-max), calc((100vw - 2.5rem) / var(--fit-n)));
+  }
+  .fit-line > span {
+    display: inline;
+  }
+}

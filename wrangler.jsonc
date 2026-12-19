@@ -1,0 +1,83 @@
+/**
+ * Wrangler 設定
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "kurumi-demo",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-11-02",
+	"assets": {
+		// /en・/reserve などの URL は index.html を返し、React Router に任せる
+		"not_found_handling": "single-page-application",
+		// /api/* だけは常に Worker で処理する（空室・予約・管理画面の API）
+		"run_worker_first": ["/api/*"]
+	},
+	"observability": {
+		"enabled": true
+	},
+	// 予約・プラン・お知らせ・お知らせの写真の保存先（テーブルは worker/schema.ts が初回のアクセスで作る）
+	// 無料プランの D1 は10個までのため、新しい見本サイトは専用の D1 を作らず、共有の D1（yokohamaya-demo-db）を使う：
+	//   database_name を "yokohamaya-demo-db"、database_id を "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"、DB_PREFIX を宿のローマ字（例 "uoiwa"）にする
+	//   テーブル名の頭に DB_PREFIX が付き、宿ごとに分かれる（worker/db.ts）
+	// 本番にするときは宿専用の D1 を作って database_name・database_id を書き換え、DB_PREFIX を空にする
+	// 写真も D1 に入れている。R2 はアカウントで有効にする手続き（支払い方法の登録）が要るため使っていない
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "yokohamaya-demo-db",
+			"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+		},
+		{
+			// 見本サイトが開かれたかの記録（worker/visits.ts）。全見本で共有の D1 の site_visits テーブル。本番サイトにするときは外す
+			"binding": "VISITS_DB",
+			"database_name": "yokohamaya-demo-db",
+			"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+		}
+	],
+	// 見本サイトが開かれたら Yuto に知らせるメール（worker/visits.ts）。本番サイトにするときは外す
+	"send_email": [
+		{
+			"name": "SEND_EMAIL",
+			"destination_address": "takayu2236@outlook.jp"
+		}
+	],
+	"vars": {
+		"DB_PREFIX": "kurumi"
+	},
+	/**
+	 * プレビュー（Workers Builds が作る確認用の版）の設定。Wrangler の決まりで必須（ないとビルドが失敗する）。
+	 * この宿の本番の D1 には触れず、見本どうしで共有している D1（yokohamaya-demo-db）を、テーブル名の接頭辞 kurumi_preview を付けて使う（worker/db.ts）。新しい見本を作ったら、接頭辞を「宿の接頭辞_preview」に書き換える
+	 */
+	"previews": {
+		"vars": {
+			"DB_PREFIX": "kurumi_preview"
+		},
+		"d1_databases": [
+			{
+				"binding": "DB",
+				"database_name": "yokohamaya-demo-db",
+				"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+			},
+			{
+				// 見本サイトが開かれたかの記録（worker/visits.ts）。プレビューでは記録しないが、wrangler の決まりで書く
+				"binding": "VISITS_DB",
+				"database_name": "yokohamaya-demo-db",
+				"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+			}
+		],
+		"send_email": [
+			{
+				"name": "SEND_EMAIL",
+				"destination_address": "takayu2236@outlook.jp"
+			}
+		]
+	}
+	/**
+	 * シークレット（コードに書かない）
+	 *   ADMIN_PASSWORD: 管理画面（/admin）のパスワード。
+	 *     本番は Cloudflare のダッシュボード（Workers → kurumi-demo → 設定 → 変数とシークレット）か
+	 *     `npx wrangler secret put ADMIN_PASSWORD`、ローカルは .dev.vars に書く
+	 * バインディングを変えたら `npm run cf-typegen` で worker-configuration.d.ts を再生成する
+	 */
+}
