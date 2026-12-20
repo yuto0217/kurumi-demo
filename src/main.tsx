@@ -10,6 +10,7 @@ import { ReservePage } from './ReservePage'
 import { HomeA, pagesComponentsA, ReserveA } from './variants/A'
 import { HomeB, pagesComponentsB, ReserveB } from './variants/B'
 import { pagesA, pagesB, variantPath } from './variants/shared'
+import { trackAnalytics } from './analytics'
 import { trackVisits } from './visits'
 import './index.css'
 
@@ -76,6 +77,8 @@ const router = createBrowserRouter([
 
 // 見本サイトが開かれたかを記録する（営業用。src/visits.ts）
 trackVisits(router)
+// Google アナリティクス（全見本で1つのプロパティ。宿・案ごとに分けて見る。src/analytics.ts）
+trackAnalytics(router)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
