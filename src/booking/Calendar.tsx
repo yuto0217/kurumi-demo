@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Icon } from '../components/ui'
 import type { Content } from '../i18n/types'
+import { todayJst } from './rules'
 import { addMonths, formatMonth, markOf, monthDays, weekdayLabels, type DayAvailability, type Mark } from './client'
 
 const markSymbol: Record<Mark, string> = { available: '○', few: '△', full: '×', closed: '－' }
@@ -46,7 +47,7 @@ export function Calendar({
           onClick={() => onMonthChange(addMonths(month, -1))}
           disabled={!canPrev}
           aria-label={t.prevMonth}
-          className="inline-flex size-10 items-center justify-center rounded-sm border bg-card transition hover:bg-secondary disabled:opacity-30"
+          className="inline-flex size-10 items-center justify-center border bg-background transition hover:bg-secondary disabled:opacity-30"
         >
           <Icon name="arrowRight" className="size-4 rotate-180" />
         </button>
@@ -62,7 +63,7 @@ export function Calendar({
           onClick={() => onMonthChange(addMonths(month, 1))}
           disabled={!canNext}
           aria-label={t.nextMonth}
-          className="inline-flex size-10 items-center justify-center rounded-sm border bg-card transition hover:bg-secondary disabled:opacity-30"
+          className="inline-flex size-10 items-center justify-center border bg-background transition hover:bg-secondary disabled:opacity-30"
         >
           <Icon name="arrowRight" className="size-4" />
         </button>
@@ -112,7 +113,14 @@ function MonthGrid({
   locale: string
   t: Content['booking']
 }) {
-  const { lead, days: dates } = monthDays(month)
+  const { lead, days: all } = monthDays(month)
+  // 今月は、すべて過ぎた週（予約できない行）を出さない。空いている日を上に見せるため
+  const today = todayJst()
+  const cells: (string | null)[] = [...Array.from({ length: lead }, () => null), ...all]
+  const firstWeek = Math.max(0, Math.floor(cells.findIndex((d) => d !== null && d >= today) / 7))
+  const shown = cells.slice(firstWeek * 7)
+  const blanks = shown.findIndex((d) => d !== null)
+  const dates = shown.filter((d): d is string => d !== null)
   return (
     <div className={className}>
       <h3 className="text-center font-serif text-lg">{formatMonth(month, locale)}</h3>
@@ -125,7 +133,7 @@ function MonthGrid({
             {w}
           </span>
         ))}
-        {Array.from({ length: lead }, (_, i) => (
+        {Array.from({ length: Math.max(0, blanks) }, (_, i) => (
           <span key={`blank-${i}`} />
         ))}
         {dates.map((date) => {
@@ -142,20 +150,20 @@ function MonthGrid({
               aria-pressed={isEdge}
               aria-label={label}
               onClick={() => onSelect(date)}
-              className={`flex aspect-square flex-col items-center justify-center rounded-sm border text-sm transition sm:aspect-[1/0.9] ${
+              className={`flex aspect-square flex-col items-center justify-center border text-sm transition sm:aspect-[1/0.9] ${
                 isEdge
                   ? 'border-primary bg-primary font-bold text-primary-foreground'
                   : inRange
                     ? 'border-primary/30 bg-primary/10'
                     : enabled
-                      ? 'border-border bg-card hover:border-primary'
+                      ? 'border-border bg-background hover:border-primary'
                       : 'border-transparent bg-transparent text-muted-foreground/50'
               }`}
             >
               <span>{Number(date.slice(8))}</span>
               <span
                 aria-hidden="true"
-                className={`text-[10px] leading-none ${isEdge ? '' : mark === 'few' ? 'text-accent' : mark === 'available' ? 'text-primary' : ''}`}
+                className={`text-xs leading-none ${isEdge ? '' : mark === 'few' ? 'text-accent' : mark === 'available' ? 'text-primary' : ''}`}
               >
                 {markSymbol[mark]}
               </span>

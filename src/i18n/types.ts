@@ -162,7 +162,7 @@ export interface Content {
   /**
    * 別案のトップの言葉（2026年12月16日〜。C案＝今のサイト（/）と見比べるため、同じ中身で A案（/a）・B案（/b）も出す）
    * a：星のや型。短い言葉と写真、表で見せる。hero は写真に乗せる短い言葉（1行11字まで）、concept はひとことのコンセプト、points は土地・宿・食などの小見出し3つ
-   * b：アマン型。大きな写真と余白、短く静かな文（「佇む」「寛ぐ」など）。hero は写真に乗せる1行、intro は宿名の下の紹介（2〜3文）、closing は最後の締めの1〜2文
+   * b：アマン型。大きな写真と余白、短く静かな文（「佇む」「寛ぐ」など）。intro は宿名の下の紹介（2〜3文）。締めは closingTitle（見出し）と closingBody（1〜2文）。hero・closing は closingTitle・closingBody を書かない宿だけ締めに出る（書いた宿では画面に出ない）
    * どれも公開情報で確かめた事実だけで書く。誇張しない
    */
   variants: {
@@ -180,6 +180,8 @@ export interface Content {
       roomsLead?: string
       roomText?: string
       info?: { label: string; value: string }[]
+      /** ヘッダーの丸い印の字（1〜2字）。省くと宿名から「民宿」などを除いた最初の字。地名・カタカナ1字など宿を表さない字になるときに書く（日本語のものを英語のページでも使う） */
+      mark?: string
     }
     /**
      * B案（アマン）の言葉。roomText：客室の説明。articles：トップの記事（宿泊プラン・お食事・温泉／館内・過ごし方）の題と文
@@ -233,7 +235,17 @@ export interface Content {
     total: string
     /** {price}・{guests}・{nights} が置き換わる */
     breakdown: string
+    /** 1室（1棟）ごとの料金のプランの内訳。{price}・{nights} が置き換わる（省くと breakdown） */
+    breakdownRoom?: string
+    /** 合計の下の一言（お子さまの料金・宿泊税など、合計に入っていないもの）。分かっていることだけ書く */
+    priceNote?: string
+    /** 確認の画面と受け付けたあとに出す、ご予約の前に知っておいてほしいこと（お支払い・キャンセル・このあとの流れ）。宿の決まりで分かっていることだけ書く */
+    notes?: string[]
+    /** notes の見出し（省くと「ご予約の前にご確認ください」） */
+    notesTitle?: string
     toGuestInfo: string
+    /** 日程を選ぶ前、次へ進むボタンの下に出す一言 */
+    pickDatesHint: string
     back: string
     toConfirm: string
     submit: string

@@ -10,7 +10,7 @@ import { Link } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { Address, HeadC, MapBlock, MobileBreaks, More, SiteFrame } from '../components/SiteFrame'
 import { orderC } from '../variants/shared'
-import { Icon, Phrases, Photo, Reveal } from '../components/ui'
+import { Icon, Phrases, Photo, Reveal, InnName } from '../components/ui'
 import { contents, pagePath, sitePages, type LangCode, type SitePage } from '../i18n'
 
 /** 大きな写真（6秒ごとに切り替わる）。外観 → 館内 → 景色 */
@@ -80,7 +80,7 @@ export function HomePage({ lang }: { lang: LangCode }) {
             <MobileBreaks text={m.heading} />
           </p>
           {m.body.map((b) => (
-            <p key={b} className="mt-6 text-sm leading-[2.2] text-ink-foreground/75">
+            <p key={b} className="mt-6 text-base leading-[2.2] text-ink-foreground/75">
               <Phrases text={b} />
             </p>
           ))}
@@ -98,7 +98,7 @@ export function HomePage({ lang }: { lang: LangCode }) {
                 <span className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/35 to-ink/10" />
                 <span className="on-dark absolute inset-x-0 bottom-0 block px-7 pb-10 text-ink-foreground md:px-16 md:pb-16">
                   <span className="block font-serif text-[30px] tracking-[0.16em] md:text-5xl">{t.pages[p].title}</span>
-                  <span className="mt-4 block max-w-xl text-[13px] leading-[2] text-ink-foreground/85 md:text-base">
+                  <span className="mt-4 block max-w-xl text-[15px] leading-[2] text-ink-foreground/85 md:text-base">
                     <Phrases text={t.variants.c?.cards?.[p] ?? t.home.cards[p]!} />
                   </span>
                   <span className="mt-6 inline-flex items-center gap-2 text-sm tracking-[0.14em]">
@@ -112,30 +112,26 @@ export function HomePage({ lang }: { lang: LangCode }) {
         })}
       </section>
 
-      {/* 4. 宿の場所（里山十帖の、宿名・住所と地図） */}
-      <section className="px-5 py-20 md:py-28">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2 md:gap-14">
+      {/* 4. 宿の場所（里山十帖の、宿名・住所と地図）。よくある質問への入口は住所の下に置き、左端を日々の便りとそろえる（max-w-5xl） */}
+      <section className="py-20 md:py-28">
+        <div className="mx-auto grid max-w-5xl gap-10 px-5 md:grid-cols-2 md:gap-14">
           <div className="min-w-0">
             <HeadC title={t.home.location.heading} />
-            <p className="mt-3 font-serif text-lg tracking-[0.12em]">{t.innName}</p>
-            <p className="mt-2 text-sm leading-loose text-muted-foreground">
+            <p className="mt-3 font-serif text-lg tracking-[0.12em]"><InnName name={t.innName} /></p>
+            <p className="mt-2 text-base leading-loose text-muted-foreground">
               <Address text={t.access.address} />
             </p>
             <More to={pagePath(lang, 'access')}>{t.nav.access}</More>
+            {sitePages.includes('faq') && (
+              <Link to={pagePath(lang, 'faq')} className="mt-10 flex h-16 items-center justify-between border border-foreground/40 px-6 transition hover:bg-secondary">
+                <span className="font-serif text-[15px] tracking-[0.14em]">{t.nav.faq}</span>
+                <Icon name="chevronRight" className="size-5" />
+              </Link>
+            )}
           </div>
           <MapBlock lang={lang} />
         </div>
       </section>
-
-      {/* 5. よくある質問への入口（里山十帖の Q&A の帯） */}
-      {sitePages.includes('faq') && (
-        <section className="px-5 pb-20 md:pb-28">
-          <Link to={pagePath(lang, 'faq')} className="mx-auto flex h-16 max-w-3xl items-center justify-between border border-foreground/40 px-6 transition hover:bg-secondary">
-            <span className="font-serif text-[15px] tracking-[0.14em]">{t.nav.faq}</span>
-            <Icon name="chevronRight" className="size-5" />
-          </Link>
-        </section>
-      )}
     </SiteFrame>
   )
 }

@@ -12,7 +12,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { Address, KeyTable, MapBlock } from '../components/SiteFrame'
-import { Icon, Phrases, Photo, Reveal, type IconName, Lines } from '../components/ui'
+import { Icon, Phrases, Photo, Reveal, type IconName, Lines, InnName } from '../components/ui'
 import { contents, creatorUrl, languages, type LangCode, type SitePage } from '../i18n'
 import { ReservePage } from '../ReservePage'
 import {
@@ -41,13 +41,14 @@ const to = (lang: LangCode, page?: SitePage | 'reserve', hash?: string) => varia
 
 /** 宿名から、丸の中に置く1文字を選ぶ（「民宿」「旅館」などを除いた最初の字。星のやのロゴの印の位置） */
 function markChar() {
+  if (contents.ja.variants.a.mark) return contents.ja.variants.a.mark
   const name = contents.ja.innName.replace(/民宿|旅館|ペンション|プチホテル|お宿|温泉|の宿|ホテル|山荘|[\s　&＆・「」（）()]/g, '')
   return name.charAt(0) || contents.ja.innName.charAt(0)
 }
 
 function InnMark({ className = 'size-9 text-base' }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full border border-current font-serif ${className}`}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full border border-current font-serif tracking-tighter ${className}`}>
       {markChar()}
     </span>
   )
@@ -69,7 +70,7 @@ function FrameA({ lang, page, title, children }: { lang: LangCode; page?: SitePa
           <MenuButton lang={lang} onClick={() => setMenu(true)} />
           <Link to={to(lang)} className="flex min-w-0 items-center gap-2.5">
             <InnMark className="size-8 text-[15px]" />
-            <span className="truncate font-serif text-[15px] tracking-[0.14em] md:text-lg">{t.innName}</span>
+            <span className={`truncate font-serif md:text-lg md:tracking-[0.14em] ${t.innName.length >= 12 ? 'text-[13px] tracking-[0.04em]' : t.innName.length >= 10 ? 'text-[14px] tracking-[0.08em]' : 'text-[15px] tracking-[0.14em]'}`}>{t.innName}</span>
           </Link>
           <div className="ml-auto flex shrink-0 items-center gap-2 pr-2">
             <LangLink lang={lang} v="a" page={page} short className="inline-flex h-10 items-center gap-1.5 px-1 text-xs tracking-[0.1em]" />
@@ -97,8 +98,8 @@ function FrameA({ lang, page, title, children }: { lang: LangCode; page?: SitePa
       <footer className="on-dark bg-ink px-5 pt-14 pb-10 text-center text-ink-foreground">
         <div className="mx-auto max-w-6xl">
           <InnMark className="mx-auto size-12 text-xl" />
-          <p className="mt-4 font-serif text-lg tracking-[0.16em]">{t.innName}</p>
-          <p className="mt-4 text-xs leading-relaxed text-ink-foreground/70">
+          <p className="mt-4 font-serif text-lg tracking-[0.16em]"><InnName name={t.innName} /></p>
+          <p className="mt-4 text-sm leading-relaxed text-ink-foreground/70">
             <Address text={t.access.address} />
           </p>
           <p className="mt-1 text-xs text-ink-foreground/70">{lang === 'ja' ? 'お電話' : 'TEL'} {t.reserve.phone}</p>
@@ -128,14 +129,15 @@ function FrameA({ lang, page, title, children }: { lang: LangCode; page?: SitePa
 
 /** ページ名とひとことの副題（写真の帯は置かない） */
 function TitleA({ lang, page }: { lang: LangCode; page: SitePage }) {
-  const lead = contents[lang].pages[page].lead
+  // 基本情報（A案だけの名前）は、名前に合う説明にする
+  const lead = page === 'guide' ? w(lang, 'guideLeadA') : contents[lang].pages[page].lead
   return (
     <section className="px-5 pt-14 pb-10 md:pt-24 md:pb-16">
       <div className="mx-auto max-w-5xl text-center">
-        <InnMark className="hero-in mx-auto size-10 text-lg text-primary [--d:0ms]" />
+        <span aria-hidden="true" className="hero-in mx-auto block h-9 w-px bg-primary/50 [--d:0ms]" />
         <h1 className="hero-in mt-5 font-serif text-[26px] tracking-[0.2em] [--d:150ms] md:text-4xl"><Lines text={navName(lang, 'a', page)} /></h1>
         {lead && (
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-loose text-muted-foreground">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-loose text-muted-foreground">
             <Lines text={lead} />
           </p>
         )}
@@ -144,16 +146,16 @@ function TitleA({ lang, page }: { lang: LangCode; page: SitePage }) {
   )
 }
 
-/** 区切りの見出し：上に小さな印、明朝の見出し、短い説明（星のやの「客室」などの見出しの形） */
+/** 区切りの見出し：上に細い縦の線（宿の印はヘッダー・フッターだけに出す）、明朝の見出し、短い説明（星のやの「客室」などの見出しの形） */
 function HeadA({ title, sub, id, dark }: { title: string; sub?: string; id?: string; dark?: boolean }) {
   return (
     <div id={id} className="scroll-mt-32 text-center">
-      <InnMark className={`mx-auto mb-5 size-9 text-base ${dark ? 'text-ink-foreground/80' : 'text-primary'}`} />
+      <span aria-hidden="true" className={`mx-auto mb-5 block h-8 w-px ${dark ? 'bg-ink-foreground/50' : 'bg-primary/50'}`} />
       <h2 className="font-serif text-[22px] tracking-[0.18em] md:text-3xl">
         <Lines text={title} />
       </h2>
       {sub && (
-        <p className={`mx-auto mt-5 max-w-2xl text-sm leading-loose ${dark ? 'text-ink-foreground/80' : 'text-muted-foreground'}`}>
+        <p className={`mx-auto mt-5 max-w-2xl text-base leading-loose ${dark ? 'text-ink-foreground/80' : 'text-muted-foreground'}`}>
           <Lines text={sub} />
         </p>
       )}
@@ -161,12 +163,12 @@ function HeadA({ title, sub, id, dark }: { title: string; sub?: string; id?: str
   )
 }
 
-/** 枠線のボタン（「部屋一覧を見る」「詳細」など） */
-function BoxLink({ to: href, children, dark }: { to: string; children: ReactNode; dark?: boolean }) {
+/** 枠線のボタン（「部屋一覧を見る」など）。幅は客室のカードのボタンとそろえる（max-w-md） */
+function BoxLink({ to: href, children, dark, className = 'mx-auto' }: { to: string; children: ReactNode; dark?: boolean; className?: string }) {
   return (
     <Link
       to={href}
-      className={`mx-auto flex h-13 w-full max-w-xs items-center justify-center gap-2 border text-sm tracking-[0.14em] transition ${
+      className={`${className} flex h-12 w-full max-w-md items-center justify-center gap-2 border text-sm tracking-[0.14em] transition ${
         dark ? 'border-ink-foreground/50 hover:bg-ink-foreground hover:text-ink' : 'border-foreground/40 hover:bg-foreground hover:text-background'
       }`}
     >
@@ -216,8 +218,8 @@ export function HomeA({ lang }: { lang: LangCode }) {
       <section className="on-dark bg-ink text-ink-foreground">
         <div className="px-5 pt-12 pb-10 text-center md:pt-20">
           <InnMark className="hero-in mx-auto size-14 text-2xl [--d:100ms]" />
-          <p className="hero-in mt-5 font-serif text-xl tracking-[0.3em] [--d:350ms] md:text-3xl">{t.innName}</p>
-          <p className="hero-in mt-2 font-display text-[11px] tracking-[0.3em] text-ink-foreground/60 uppercase [--d:500ms]">{t.area}</p>
+          <p className="hero-in mt-5 font-serif text-xl tracking-[0.3em] [--d:350ms] md:text-3xl"><InnName name={t.innName} /></p>
+          <p className="hero-in mt-2 font-display text-xs tracking-[0.3em] text-ink-foreground/60 uppercase [--d:500ms]">{t.area}</p>
         </div>
         <div className="relative h-[62svh] min-h-[22rem] overflow-hidden md:h-[80svh]">
           <img src={heroA} alt="" fetchPriority="high" className="slow-zoom absolute inset-0 size-full object-cover" />
@@ -239,7 +241,7 @@ export function HomeA({ lang }: { lang: LangCode }) {
             ))}
           </h1>
           <Reveal>
-            <p className="mx-auto mt-9 max-w-xl text-sm leading-[2.2] text-ink-foreground/80">
+            <p className="mx-auto mt-9 max-w-xl text-base leading-[2.2] text-ink-foreground/80">
               <Lines text={a.concept} />
             </p>
           </Reveal>
@@ -279,7 +281,7 @@ export function HomeA({ lang }: { lang: LangCode }) {
               <Lines text={a.roomsCatch} />
             </p>
           )}
-          <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-loose text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-2xl text-center text-base leading-loose text-muted-foreground">
             <Lines text={a.roomsLead ?? t.pages.rooms.lead} />
           </p>
           <ul className={`mt-14 grid gap-16 md:gap-10 ${t.rooms.items.length > 2 ? 'md:grid-cols-3' : t.rooms.items.length === 2 ? 'md:grid-cols-2' : 'mx-auto max-w-md'}`}>
@@ -290,7 +292,7 @@ export function HomeA({ lang }: { lang: LangCode }) {
             ))}
           </ul>
           <div className="mt-14">
-            <BoxLink to={to(lang, 'rooms')}>{w(lang, 'roomsAll')}</BoxLink>
+            <BoxLink to={to(lang, 'rooms')}>{w(lang, t.rooms.items.length > 1 ? 'roomsAll' : 'roomsOne')}</BoxLink>
           </div>
         </div>
       </section>
@@ -320,7 +322,7 @@ export function HomeA({ lang }: { lang: LangCode }) {
       {t.sightseeing.spots.length > 0 && (
         <section className="px-5 py-24 md:py-32">
           <div className="mx-auto max-w-4xl">
-            <HeadA title={w(lang, 'nearby')} />
+            <HeadA title={pagesA.includes('sightseeing') ? navName(lang, 'a', 'sightseeing') : w(lang, 'nearby')} />
             <ol className="mt-12 grid gap-3 sm:grid-cols-2">
               {t.sightseeing.spots.slice(0, 6).map((s, i) => (
                 <li key={s.name} className="flex items-center gap-4 bg-secondary/60 px-4 py-4">
@@ -336,7 +338,7 @@ export function HomeA({ lang }: { lang: LangCode }) {
             </ol>
             {pagesA.includes('sightseeing') && (
               <div className="mt-12">
-                <BoxLink to={to(lang, 'sightseeing')}>{navName(lang, 'a', 'sightseeing')}</BoxLink>
+                <BoxLink to={to(lang, 'sightseeing')}>{w(lang, 'sightseeingMoreA')}</BoxLink>
               </div>
             )}
           </div>
@@ -375,13 +377,13 @@ export function HomeA({ lang }: { lang: LangCode }) {
           <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-14">
             <MapBlock lang={lang} className="aspect-[4/3]" />
             <div className="min-w-0 text-center md:text-left">
-              <p className="font-serif text-lg tracking-[0.12em]">{t.innName}</p>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              <p className="font-serif text-lg tracking-[0.12em]"><InnName name={t.innName} /></p>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                 <Icon name="mapPin" className="mr-1.5 inline size-4 -translate-y-px text-primary" />
                 <Address text={t.access.address} />
               </p>
               <div className="mt-10">
-                <BoxLink to={to(lang, 'access')}>{w(lang, 'details')}</BoxLink>
+                <BoxLink to={to(lang, 'access')} className="mx-auto md:mx-0">{w(lang, 'accessMoreA')}</BoxLink>
               </div>
             </div>
           </div>
@@ -397,7 +399,7 @@ export function HomeA({ lang }: { lang: LangCode }) {
               <div key={it.label} className="text-center">
                 <Icon name={infoIcon(it.label)} className="mx-auto size-7 text-ink-foreground/85" />
                 <dt className="mt-3 text-xs tracking-[0.14em] text-ink-foreground/70">{it.label}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed">
+                <dd className="mt-1.5 text-base leading-relaxed">
                   <Lines text={it.value} />
                 </dd>
               </div>
@@ -405,7 +407,7 @@ export function HomeA({ lang }: { lang: LangCode }) {
           </dl>
           <div className="mt-14">
             <BoxLink to={to(lang, 'guide')} dark>
-              {navName(lang, 'a', 'guide')}
+              {w(lang, 'guideMoreA')}
             </BoxLink>
           </div>
         </div>
@@ -444,7 +446,7 @@ function RoomCardA({ lang, index }: { lang: LangCode; index: number }) {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-center text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-4 text-center text-base leading-relaxed text-muted-foreground">
         <Lines text={(t.rooms.items.length === 1 && t.variants.a.roomText) || r.text} />
       </p>
       <button
@@ -470,7 +472,7 @@ function RoomCardA({ lang, index }: { lang: LangCode; index: number }) {
         </div>
       )}
       <Link
-        to={to(lang, 'reserve')}
+        to={`${to(lang, 'reserve')}?room=${r.type}`}
         className="mt-3 flex h-12 items-center justify-center gap-2 rounded-sm bg-accent text-sm font-bold tracking-[0.1em] text-accent-foreground transition hover:brightness-110"
       >
         {w(lang, 'roomBook')}
@@ -525,7 +527,7 @@ export function RoomsA({ lang }: { lang: LangCode }) {
       )}
       {t.facilities.items.length > 0 && (
         <Section title={t.nav.facilities}>
-          <KeyTable rows={t.facilities.items.map((f) => ({ label: f.name, value: [f.text, f.hours].filter(Boolean).join(' ') }))} />
+          <KeyTable labelWidth="12rem" rows={t.facilities.items.map((f) => ({ label: f.name, value: [f.text, f.hours].filter(Boolean).join(' ') }))} />
         </Section>
       )}
     </PageShell>
@@ -543,7 +545,7 @@ export function CuisineA({ lang }: { lang: LangCode }) {
           {photos[i] && <Photo src={photos[i]} className="-mx-5 aspect-[4/3] md:mx-0" />}
           <div className={photos[i] ? '' : 'md:col-span-2'}>
             <h2 className="font-serif text-xl tracking-[0.1em] md:text-2xl">{m.name}</h2>
-            <p className="mt-4 text-sm leading-loose text-muted-foreground">
+            <p className="mt-4 text-base leading-loose text-muted-foreground">
               <Phrases text={m.text} />
             </p>
             <div className="mt-6">
@@ -558,9 +560,11 @@ export function CuisineA({ lang }: { lang: LangCode }) {
           </div>
         </section>
       ))}
+      {/* お料理の例は、書いてある宿だけ出す */}
+      {c.menu.items.length > 0 && (
       <Section title={c.menu.heading}>
         {/* 見出しが中央なので、一覧のかたまりも中央に置く（パソコンで左に寄らないように） */}
-        <ul className="mx-auto w-fit max-w-full space-y-3 text-sm leading-relaxed">
+        <ul className="mx-auto w-fit max-w-full space-y-3 text-base leading-relaxed">
           {c.menu.items.map((x) => (
             <li key={x} className="flex gap-2">
               <Icon name="check" className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -570,8 +574,9 @@ export function CuisineA({ lang }: { lang: LangCode }) {
         </ul>
         {c.menu.note && <p className="mt-4 text-center text-xs text-muted-foreground">{c.menu.note}</p>}
       </Section>
+      )}
       <Section title={c.allergy.heading}>
-        <p className="text-center text-sm leading-loose">
+        <p className="text-center text-base leading-loose">
           <Phrases text={c.allergy.text} />
         </p>
       </Section>
@@ -590,7 +595,7 @@ export function OnsenA({ lang }: { lang: LangCode }) {
           {photos[i] && <Photo src={photos[i]} className="-mx-5 aspect-[4/3] md:mx-0" />}
           <div className={photos[i] ? '' : 'md:col-span-2'}>
             <h2 className="font-serif text-xl tracking-[0.1em] md:text-2xl">{b.name}</h2>
-            <p className="mt-4 text-sm leading-loose text-muted-foreground">
+            <p className="mt-4 text-base leading-loose text-muted-foreground">
               <Phrases text={b.text} />
             </p>
             {b.hours && (
@@ -608,7 +613,7 @@ export function OnsenA({ lang }: { lang: LangCode }) {
       </Section>
       {o.rules.items.length > 0 && (
         <Section title={o.rules.heading}>
-          <ul className="mx-auto w-fit max-w-full space-y-2 text-sm leading-relaxed">
+          <ul className="mx-auto w-fit max-w-full space-y-2 text-base leading-relaxed">
             {o.rules.items.map((x) => (
               <li key={x} className="flex gap-1">
                 <span aria-hidden="true">・</span>
@@ -639,7 +644,7 @@ export function StoryA({ lang }: { lang: LangCode }) {
                 <Lines text={c.title} />
               </h2>
               {c.body.map((b) => (
-                <p key={b} className="mt-4 text-sm leading-loose text-muted-foreground">
+                <p key={b} className="mt-4 text-base leading-loose text-muted-foreground">
                   <Phrases text={b} />
                 </p>
               ))}
@@ -667,7 +672,7 @@ export function SightseeingA({ lang }: { lang: LangCode }) {
                 <Lines text={x.name} />
               </h2>
               {x.text && (
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-base leading-relaxed text-muted-foreground">
                   <Phrases text={x.text} />
                 </p>
               )}
@@ -689,7 +694,7 @@ export function AccessA({ lang }: { lang: LangCode }) {
   return (
     <PageShell lang={lang} page="access">
       <section>
-        <p className="text-center text-sm leading-loose">
+        <p className="text-center text-base leading-loose">
           <Address text={a.address} />
         </p>
         <div className="mt-6">
@@ -700,13 +705,13 @@ export function AccessA({ lang }: { lang: LangCode }) {
         <KeyTable rows={a.routes} labelWidth="7rem" />
       </Section>
       <Section title={a.parking.heading}>
-        <p className="text-center text-sm leading-loose">
+        <p className="text-center text-base leading-loose">
           <Phrases text={a.parking.text} />
         </p>
       </Section>
       {a.shuttle.text && (
         <Section title={a.shuttle.heading}>
-          <p className="text-center text-sm leading-loose">
+          <p className="text-center text-base leading-loose">
             <Phrases text={a.shuttle.text} />
           </p>
         </Section>
@@ -732,7 +737,7 @@ export function GuideA({ lang }: { lang: LangCode }) {
                 <dt className="font-medium">
                   <Phrases text={b.title} />
                 </dt>
-                <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                <dd className="mt-1 text-base leading-relaxed text-muted-foreground">
                   <Phrases text={b.text} />
                 </dd>
               </div>
@@ -755,7 +760,7 @@ export function GuideA({ lang }: { lang: LangCode }) {
                   <Phrases text={x.q} />
                   <Icon name="chevronDown" className="size-4 shrink-0 transition group-open:rotate-180" />
                 </summary>
-                <p className="pb-4 text-sm leading-relaxed text-muted-foreground">
+                <p className="pb-4 text-base leading-relaxed text-muted-foreground">
                   <Phrases text={x.a} />
                 </p>
               </details>

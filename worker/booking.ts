@@ -118,11 +118,11 @@ function parseBooking(body: unknown): BookingInput | string {
 }
 
 /** 予約番号（まぎらわしい文字を除いた英数字 8 文字） */
-function newCode() {
+function newCode(prefix: string) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   const bytes = crypto.getRandomValues(new Uint8Array(8))
   const s = Array.from(bytes, (b) => chars[b % chars.length]).join('')
-  return `SN-${s.slice(0, 4)}-${s.slice(4)}`
+  return `${prefix}-${s.slice(0, 4)}-${s.slice(4)}`
 }
 
 export async function createBooking(request: Request, env: Env) {
@@ -141,8 +141,9 @@ export async function createBooking(request: Request, env: Env) {
   if (parsed.guests < rule.minGuests || parsed.guests > rule.maxGuests) {
     return json({ ok: false, error: 'invalid_guests' }, 400)
   }
-  const price = totalPrice(plan.price, parsed.guests, diffDays(parsed.checkIn, parsed.checkOut))
-  const code = newCode()
+  const price = totalPrice(plan.price, parsed.guests, parsed.checkIn, parsed.checkOut, parsed.plan)
+  // 予約番号の頭は宿ごと（DB_PREFIX の頭2文字。例：huuhan → HU）
+  const code = newCode(String((env as unknown as { DB_PREFIX?: string }).DB_PREFIX ?? '').slice(0, 2).toUpperCase() || 'RS')
 
   /*
    * 空室の確認と保存を 1 つの SQL で行う（D1 は書き込みを順番に処理するので、同時に申し込まれても部屋数を超えない）。

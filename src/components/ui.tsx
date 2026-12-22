@@ -46,7 +46,7 @@ export function Photo({ src, className = '', imgClassName = '', children }: { sr
   )
 }
 
-/** セクションの見出し（上に小さな英字、下に明朝体の見出し） */
+/** セクションの見出し（明朝体の見出し。kicker を渡すと上に小さな英字を出す。日本語のページでは英字を出さない決まりなので、ふつうは渡さない） */
 export function Heading({
   kicker,
   title,
@@ -55,7 +55,8 @@ export function Heading({
   tone = 'light',
   as: Tag = 'h2',
 }: {
-  kicker: string
+  /** 英字の添え字。日本語のページには英語のラベルを出さないため、ふつうは渡さない */
+  kicker?: string
   title: string
   lead?: string
   align?: 'center' | 'left'
@@ -66,14 +67,14 @@ export function Heading({
   const center = align === 'center'
   return (
     <div className={`${center ? 'text-center' : ''} ${tone === 'dark' ? 'on-dark' : ''}`}>
-      <p className="kicker">{kicker}</p>
-      <Tag className="mt-3 font-serif text-2xl leading-relaxed font-medium md:text-3xl">
+      {kicker && <p className="kicker">{kicker}</p>}
+      <Tag className={`${kicker ? 'mt-3' : ''} font-serif text-2xl leading-relaxed font-medium md:text-3xl`}>
         <Phrases text={title} />
       </Tag>
       <span aria-hidden="true" className={`heading-rule mt-5 block h-px w-12 bg-current ${center ? 'mx-auto' : ''}`} />
       {lead && (
         <p
-          className={`mt-6 max-w-2xl text-sm leading-loose md:text-base ${center ? 'mx-auto' : ''} ${
+          className={`mt-6 max-w-2xl text-base leading-loose ${center ? 'mx-auto' : ''} ${
             tone === 'dark' ? 'text-ink-foreground/80' : 'text-muted-foreground'
           }`}
         >
@@ -228,15 +229,20 @@ export function Phrases({ text }: { text: string }) {
   if (!/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(text) || typeof Intl === 'undefined' || !('Segmenter' in Intl)) return <KeepWords text={text} />
   // 長い本文（41字以上）は、文節でまとめず、ふつうの日本語の組み方で画面の幅いっぱいまで流し、行の右端をそろえる。
   // 文節でまとめると、iPhone で「山を／眺めながら」のように行の途中で短く切れるため（Yuto の指示、2026年12月18日）
-  // 「2,156m」「10時」のような数字と単位、短いカタカナの語、「飛騨牛」「岩魚」のような3字までの漢字の語、「※」と次の字は離さない。最後の行が1〜2字だけにならないよう、終わりの4字も離さない
+  // 「2,156m」「10時」のような数字と単位、短いカタカナの語、「飛騨牛」「岩魚」のような3字までの漢字の語、「※」と次の字、「お知らせ」「ご予約」のような「お・ご」で始まる語は離さない。最後の行が1〜2字だけにならないよう、終わりの4字も離さない
   if (text.length > 40) {
-    const body = text.slice(0, -4)
-    const parts = body.split(/([0-9０-９][0-9０-９,.]*(?:[a-zA-Z%]{1,2}|\p{Script=Han}{1,2})?|(?<![\p{Script=Katakana}ー])[\p{Script=Katakana}ー]{2,8}(?![\p{Script=Katakana}ー])|(?<![\p{Script=Han}々])[\p{Script=Han}々]{2,3}(?![\p{Script=Han}々])|※.)/u)
+    // 終わりは、最後の文節（ひらがなの続き）までを離さない（「ありま／せん）。」「してい／ません。」と切れないように。最大12字。「お出しします。」「楽しめます。」のように、前の漢字・カタカナの語も一緒にする）
+    const group = text.match(/[（「][^（）「」]{1,16}[）」][。、]?$/u)?.[0].length ?? 0
+    const tail = group > 4 ? Math.min(group + 4, text.length) : Math.min(12, Math.max(4, text.match(/(?:[\p{Script=Han}々]{1,4}|[\p{Script=Katakana}ー]{1,8})?[\p{Script=Hiragana}）」。、]*$/u)?.[0].length ?? 4))
+    const body = text.slice(0, -tail)
+    // 「（食堂を除く）」「「聖の湯」」のような16字までのかっこの中も、途中で切らない
+    const parts = body.split(/([（「][^（）「」]{1,16}[）」][。、]?|[おご]\p{Script=Han}{1,2}\p{Script=Hiragana}{0,2}|[0-9０-９][0-9０-９,.]*(?:[a-zA-Z%]{1,2}|\p{Script=Han}{1,2})?|(?<![\p{Script=Katakana}ー])[\p{Script=Katakana}ー]{2,8}(?![\p{Script=Katakana}ー])|(?<![\p{Script=Han}々])[\p{Script=Han}々]{2,3}(?![\p{Script=Han}々])|※\s?.)/u)
+    // 1つの span にまとめる（flex の中に置いても、語ごとに別の箱にならないように）
     return (
-      <>
+      <span>
         {parts.map((x, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{x}</span> : x))}
-        <span className="whitespace-nowrap">{text.slice(-4)}</span>
-      </>
+        <span className="whitespace-nowrap">{text.slice(-tail)}</span>
+      </span>
     )
   }
   // 文が2つ以上あるときは、文（「。」）ごとにまとめる（「…露天風呂です。山を／眺めながら…」のように、次の文の頭だけが行の終わりに残らないように）
@@ -244,20 +250,23 @@ export function Phrases({ text }: { text: string }) {
   const sentences = text.split(/(?<=。)(?=.)/u)
   if (sentences.length > 1 && sentences.every((x) => x.length <= 22))
     return (
-      <>
+      <span>
         {sentences.map((x, i) => (
           <span key={i} className="inline-block">
             <Phrases text={x} />
           </span>
         ))}
-      </>
+      </span>
     )
   const chunks: string[] = []
-  for (const { segment } of new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)) {
+  // 「（食堂を除く）」「「聖の湯」」のような16字までのかっこの中では切らない
+  const groups = [...text.matchAll(/[（「][^（）「」]{1,16}[）」]/gu)].map((m) => [m.index, m.index + m[0].length])
+  for (const { segment, index } of new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)) {
+    const inGroup = groups.some(([a, b]) => index > a && index < b)
     const prev = chunks[chunks.length - 1]
     const last = prev?.slice(-1) ?? ''
     const first = segment.charAt(0)
-    const startsWord = /[\p{Script=Han}\p{Script=Katakana}「『]/u.test(first) || (/^[おご](?!ざ)/u.test(segment) && /[にをはがでとへ]/.test(last))
+    const startsWord = /[\p{Script=Han}\p{Script=Katakana}「『]/u.test(first) || (/^[おご](?!ざ)/u.test(segment) && /[にをはがでとへの]/.test(last)) || /^[おご]\p{Script=Han}/u.test(segment)
     const sameScript =
       (/\p{Script=Han}/u.test(last) && /\p{Script=Han}/u.test(first)) ||
       (/[\p{Script=Katakana}ー]/u.test(last) && /[\p{Script=Katakana}ー]/u.test(first))
@@ -270,7 +279,7 @@ export function Phrases({ text }: { text: string }) {
     // 「お子さま連れ」「楽しみ方」「盛り付け」「お召し上がり」のように、かなの後に続く語の一部（連れ・方・付け・上がり など）では切らない
     const suffixAfterKana = /[\p{Script=Hiragana}\p{Script=Katakana}ー]/u.test(last) && /^(連れ|付|向け|込|方|様|上|合|直|続|変わ|着|継|流|焼|出|先|平|場|口)/u.test(segment)
     const canBreak =
-      prev !== undefined && (/[、。」』）]/.test(last) ? !/^[、。」』）]/.test(segment) : startsWord && !sameScript && !shortAfterDot && !afterNumber && !shortHanAfterKana && !suffixAfterKana && !/[「『（おご※]/.test(last))
+      prev !== undefined && !inGroup && (/[、。」』）]/.test(last) ? !/^[、。」』）]/.test(segment) : startsWord && !sameScript && !shortAfterDot && !afterNumber && !shortHanAfterKana && !suffixAfterKana && !/[「『（おご※]/.test(last))
     if (prev === undefined || canBreak) chunks.push(segment)
     else chunks[chunks.length - 1] = prev + segment
   }
@@ -279,9 +288,9 @@ export function Phrases({ text }: { text: string }) {
       {chunks.map((c, i) => (
         <span key={i}>
           {i > 0 && <wbr />}
-          {/※./u.test(c) ? (
+          {/※/u.test(c) ? (
             // 「※」と次の字は離さない（keep-all でも記号の後では折り返されるため）
-            c.split(/(※.)/u).map((x, j) => (j % 2 ? <span key={j} className="whitespace-nowrap">{x}</span> : <NoBreakParen key={j} text={x} />))
+            c.split(/(※\s?.)/u).map((x, j) => (j % 2 ? <span key={j} className="whitespace-nowrap">{x}</span> : <NoBreakParen key={j} text={x} />))
           ) : (
             <NoBreakParen text={c} />
           )}
@@ -311,13 +320,13 @@ export function Lines({ text }: { text: string }) {
     const sentences = text.split(/(?<=。)(?=.)/u)
     if (sentences.length < 2 || sentences.some((x) => x.length > 30)) return <Phrases text={text} />
     return (
-      <>
+      <span>
         {sentences.map((x, i) => (
           <span key={i} className="inline-block">
             <Phrases text={x} />
           </span>
         ))}
-      </>
+      </span>
     )
   }
   return (
@@ -333,7 +342,7 @@ export function Lines({ text }: { text: string }) {
 
 /** 「冷蔵庫（空）」「露天風呂（男女各1）」のように、かっこの前の語とかっこの中は離さない */
 function NoBreakParen({ text }: { text: string }) {
-  const parts = text.split(/([^・、。\s（）]{1,6}（[^）]{0,10}）)/u)
+  const parts = text.split(/([^・、。\s（）]{1,6}（[^）]{0,10}）[。、]?)/u)
   if (parts.length < 2) return <>{text}</>
   return (
     <>
@@ -346,6 +355,21 @@ function NoBreakParen({ text }: { text: string }) {
           part
         ),
       )}
+    </>
+  )
+}
+
+/** 宿名：空白で区切った語ごとにまとめて折り返す（「ペンション＆コテージア／ザミ」と語の途中で切れないように） */
+export function InnName({ name }: { name: string }) {
+  const words = name.split(/[\s　]+/u)
+  return (
+    <>
+      {words.map((x, i) => (
+        <span key={i}>
+          {i > 0 && ' '}
+          <span className="inline-block">{x}</span>
+        </span>
+      ))}
     </>
   )
 }

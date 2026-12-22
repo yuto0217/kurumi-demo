@@ -34,7 +34,7 @@ export function CuisinePage({ lang }: { lang: LangCode }) {
           items={[
             ...(c.promises.length ? [{ id: 'promise', label: ja ? '料理の約束' : 'Our promise' }] : []),
             ...c.meals.map((m, i) => ({ id: `meal-${i}`, label: m.name })),
-            { id: 'ingredients', label: c.menu.heading },
+            ...(c.menu.items.length ? [{ id: 'ingredients', label: c.menu.heading }] : []),
             { id: 'allergy', label: c.allergy.heading },
           ]}
         />
@@ -47,7 +47,7 @@ export function CuisinePage({ lang }: { lang: LangCode }) {
             <HeadC id="promise" title={ja ? '料理の約束' : 'Our kitchen promises'} />
             <ol className="mt-8 divide-y border-y">
               {c.promises.map((p, i) => (
-                <li key={p} className="flex gap-5 py-4 text-sm leading-relaxed md:text-base">
+                <li key={p} className="flex gap-5 py-4 text-base leading-relaxed">
                   <span className="w-6 shrink-0 font-display text-lg text-primary">{i + 1}</span>
                   <Phrases text={p} />
                 </li>
@@ -68,32 +68,34 @@ export function CuisinePage({ lang }: { lang: LangCode }) {
                   <KeyTable rows={[{ label: ja ? '時間' : 'Time', value: meal.time }]} labelWidth="5rem" />
                 </div>
               )}
-              <p className="mt-5 text-sm leading-loose text-muted-foreground md:text-base">
+              <p className="mt-5 text-base leading-loose text-muted-foreground">
                 <Phrases text={meal.text} />
               </p>
             </div>
           </section>
         ))}
 
-        {/* 食材（里山十帖の「食材」の位置） */}
+        {/* 食材（里山十帖の「食材」の位置）。お料理の例を書いた宿だけ出す */}
+        {c.menu.items.length > 0 && (
         <section className={dish ? 'grid gap-8 md:grid-cols-2 md:gap-14' : ''}>
           {dish && <img src={dish} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover md:order-2" />}
           <div>
             <HeadC id="ingredients" title={c.menu.heading} />
             <ul className="mt-6 divide-y border-y">
               {c.menu.items.map((item) => (
-                <li key={item} className="py-3 text-sm leading-relaxed md:text-base">
+                <li key={item} className="py-3 text-base leading-relaxed">
                   <Phrases text={item} />
                 </li>
               ))}
             </ul>
-            {c.menu.note && <p className="mt-3 text-xs text-muted-foreground">※ {c.menu.note}</p>}
+            {c.menu.note && <p className="mt-3 text-xs text-muted-foreground"><Phrases text={`※ ${c.menu.note}`} /></p>}
           </div>
         </section>
+        )}
 
         <section>
           <HeadC id="allergy" title={c.allergy.heading} />
-          <p className="mt-4 text-sm leading-loose text-muted-foreground md:text-base">
+          <p className="mt-4 text-base leading-loose text-muted-foreground">
             <Phrases text={c.allergy.text} />
           </p>
           <More to={pagePath(lang, 'faq')}>{t.nav.faq}</More>
@@ -122,8 +124,13 @@ export function RoomsPage({ lang }: { lang: LangCode }) {
   return (
     <SiteFrame lang={lang} page="rooms" {...frameTitle(lang, 'rooms')}>
       <PageTitle lang={lang} page="rooms">
-        <h2 className="mt-10 text-xs tracking-[0.3em] text-primary">{ja ? 'お部屋の一覧' : 'Room guide'}</h2>
-        <IndexC items={r.items.map((room, i) => ({ id: `room-${i}`, label: room.name }))} />
+        {/* お部屋が1種類の宿は、一覧（目次）を出さない */}
+        {r.items.length > 1 && (
+          <>
+            <h2 className="mt-10 text-xs tracking-[0.3em] text-primary">{ja ? 'お部屋の一覧' : 'Room guide'}</h2>
+            <IndexC items={r.items.map((room, i) => ({ id: `room-${i}`, label: room.name }))} />
+          </>
+        )}
         <Link
           to={pagePath(lang, 'guide')}
           className="mt-6 inline-flex items-center gap-1 text-sm text-primary underline underline-offset-4"
@@ -145,12 +152,12 @@ export function RoomsPage({ lang }: { lang: LangCode }) {
                   <h2 className="font-serif text-2xl font-medium md:text-3xl">
                     <Lines text={room.name} />
                   </h2>
-                  <p className="mt-4 text-sm leading-loose text-muted-foreground md:text-base">
+                  <p className="mt-4 text-base leading-loose text-muted-foreground">
                     <Phrases text={room.text} />
                   </p>
                 </div>
                 <aside>
-                  <p className="text-[11px] tracking-[0.3em] text-primary">{ja ? 'お部屋の情報' : 'Room data'}</p>
+                  <p className="text-xs tracking-[0.3em] text-primary">{ja ? 'お部屋の情報' : 'Room details'}</p>
                   <div className="mt-3">
                     <KeyTable
                       labelWidth="5.5rem"
@@ -181,7 +188,7 @@ export function RoomsPage({ lang }: { lang: LangCode }) {
 
         <section>
           <HeadC title={r.amenities.heading} />
-          <ul className="mt-6 grid gap-2 text-sm leading-relaxed md:grid-cols-2">
+          <ul className="mt-6 grid gap-2 text-base leading-relaxed md:grid-cols-2">
             {r.amenities.items.map((a) => (
               <li key={a} className="border-l-2 border-primary/40 pl-3">
                 <Phrases text={a} />
@@ -204,7 +211,7 @@ export function FacilitiesPage({ lang }: { lang: LangCode }) {
   return (
     <SiteFrame lang={lang} page="facilities" {...frameTitle(lang, 'facilities')}>
       <PageTitle lang={lang} page="facilities">
-        <h2 className="mt-10 text-xs tracking-[0.3em] text-primary">{lang === 'ja' ? '館内の案内' : 'Floor guide'}</h2>
+        <h2 className="mt-10 text-xs tracking-[0.3em] text-primary">{lang === 'ja' ? '館内の案内' : 'Facilities'}</h2>
         <IndexC items={f.items.map((item, i) => ({ id: `facility-${i}`, label: item.name }))} />
       </PageTitle>
       <div className="mx-auto max-w-5xl space-y-16 px-5 pb-20 md:space-y-24 md:pb-28">
@@ -216,7 +223,7 @@ export function FacilitiesPage({ lang }: { lang: LangCode }) {
                 {img && <img src={img} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />}
                 <div className={img ? '' : 'border-t pt-8'}>
                   <HeadC id={`facility-${i}`} title={item.name} />
-                  <p className="mt-4 text-sm leading-loose text-muted-foreground md:text-base">
+                  <p className="mt-4 text-base leading-loose text-muted-foreground">
                     <Phrases text={item.text} />
                   </p>
                   {item.hours && (
@@ -263,7 +270,7 @@ export function OnsenPage({ lang }: { lang: LangCode }) {
               {img && <img src={img} alt="" loading="lazy" className={`aspect-[4/3] w-full object-cover ${i % 2 ? 'md:order-2' : ''}`} />}
               <div>
                 <HeadC id={`bath-${i}`} title={bath.name} />
-                <p className="mt-4 text-sm leading-loose text-muted-foreground md:text-base">
+                <p className="mt-4 text-base leading-loose text-muted-foreground">
                   <Phrases text={bath.text} />
                 </p>
                 {bath.hours && (
@@ -280,11 +287,11 @@ export function OnsenPage({ lang }: { lang: LangCode }) {
           <div className="mt-6">
             <KeyTable rows={o.spring.items} />
           </div>
-          {o.spring.note && <p className="mt-3 text-xs text-muted-foreground">※ {o.spring.note}</p>}
+          {o.spring.note && <p className="mt-3 text-xs text-muted-foreground"><Phrases text={`※ ${o.spring.note}`} /></p>}
         </section>
         <section>
           <HeadC id="manners" title={o.rules.heading} />
-          <ul className="mt-6 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+          <ul className="mt-6 list-disc space-y-1.5 pl-5 text-base leading-relaxed">
             {o.rules.items.map((item) => (
               <li key={item}>
                 <Phrases text={item} />

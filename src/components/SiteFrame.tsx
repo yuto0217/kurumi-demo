@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { pick } from '../booking/content'
 import { useNews } from '../booking/useContent'
 import { contents, creatorUrl, extraPages, languages, pagePath, sitePages, type LangCode, type PageKind, type SitePage } from '../i18n'
-import { Icon, Phrases, Lines } from './ui'
+import { Icon, Phrases, Lines, InnName } from './ui'
 import { MenuButton, MenuSheet, orderC, useScrolled } from '../variants/shared'
 
 /**
@@ -62,8 +62,8 @@ export function SiteFrame({
       </a>
 
       {/* 見本サイトであることの表示（すべての言語・すべてのページで必ず出す） */}
-      <p className="bg-ink px-5 py-2 text-center text-[11px] leading-relaxed text-ink-foreground/90 md:text-xs">
-        <Phrases text={t.demo.notice} />
+      <p className="bg-ink px-5 py-2 text-center text-xs leading-relaxed text-ink-foreground/90">
+        <Phrases text={`${t.demo.notice}${lang === 'ja' ? '写真はすべてイメージです。' : ' All photos are sample images.'}`} />
       </p>
 
       {/*
@@ -72,17 +72,18 @@ export function SiteFrame({
       */}
       <header
         className={`z-40 ${overlay ? (scrolled ? 'header-in fixed inset-x-0 top-0' : 'absolute inset-x-0') : 'sticky top-0'} ${
-          clear ? 'on-dark bg-linear-to-b from-ink/50 to-transparent text-ink-foreground' : 'bg-background/95 text-foreground shadow-[0_1px_0_var(--color-border)] backdrop-blur'
+          clear ? 'on-dark text-ink-foreground before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-36 before:bg-linear-to-b before:from-ink/75 before:via-ink/35 before:to-transparent' : 'bg-background/95 text-foreground shadow-[0_1px_0_var(--color-border)] backdrop-blur'
         }`}
       >
         <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-1 md:h-20 md:px-6">
           <MenuButton lang={lang} onClick={() => setMenu(true)} className="relative z-10" />
           <Link
             to={pagePath(lang)}
-            className={`absolute left-1/2 max-w-[58%] -translate-x-1/2 border px-3 py-1.5 text-center leading-tight ${clear ? 'border-ink-foreground/70' : 'border-foreground/60'}`}
+            className={`absolute left-1/2 max-w-[58%] -translate-x-1/2 border px-3 py-1.5 text-center leading-tight ${clear ? 'border-ink-foreground/70 bg-ink/35' : 'border-foreground/60'}`}
           >
-            <span className="block truncate font-serif text-[14px] font-bold tracking-[0.16em] md:text-lg">{t.innName}</span>
-            <span className="block truncate text-[8px] tracking-[0.2em] uppercase opacity-75">{t.area}</span>
+            {/* 宿名が長い宿（10字以上）は、スマホで「…」と切れないよう、字を小さくし字間を詰める */}
+            <span className={`block truncate font-serif font-bold md:text-lg md:tracking-[0.16em] ${t.innName.length >= 12 ? 'text-[12px] tracking-[0.04em]' : t.innName.length >= 10 ? 'text-[13px] tracking-[0.08em]' : 'text-[14px] tracking-[0.16em]'}`}>{t.innName}</span>
+            <span className="block truncate text-[10px] tracking-[0.12em] uppercase">{t.area}</span>
           </Link>
           <div className="relative z-10 flex shrink-0 items-center gap-2 pr-2">
             {other && (
@@ -121,8 +122,8 @@ export function SiteFrame({
       <footer className="on-dark bg-ink px-5 pt-14 pb-10 text-ink-foreground">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_2fr]">
           <div>
-            <p className="font-serif text-xl tracking-[0.15em]">{t.innName}</p>
-            <p className="mt-3 text-xs leading-relaxed text-ink-foreground/70">
+            <p className="font-serif text-xl tracking-[0.15em]"><InnName name={t.innName} /></p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-foreground/70">
               <Address text={t.access.address} />
             </p>
             <p className="mt-1 text-xs text-ink-foreground/70">
@@ -155,7 +156,7 @@ export function SiteFrame({
           <a
             href={`tel:${t.reserve.phone}`}
             aria-label={t.ui.call}
-            className="flex h-12 w-14 flex-col items-center justify-center gap-0.5 border border-foreground/15 bg-background text-[10px] tracking-[0.05em] text-foreground/80 active:bg-secondary"
+            className="flex h-12 w-14 flex-col items-center justify-center gap-0.5 border border-foreground/15 bg-background text-xs tracking-[0.05em] text-foreground/80 active:bg-secondary"
           >
             <Icon name="phone" className="size-[18px]" />
             {lang === 'ja' ? '電話' : 'Call'}
@@ -173,14 +174,16 @@ export function SiteFrame({
   )
 }
 
-/** 日々の便り（里山十帖の journal の位置）。管理画面のお知らせを新しい順に3件。どのページの下にも出す */
+/** 日々の便り（里山十帖の journal の位置）。管理画面のお知らせを新しい順に3件。どのページの下にも出す（お知らせが1件もない間は出さない） */
 function JournalBand({ lang }: { lang: LangCode }) {
   const t = contents[lang]
+  const news = useNews(3)
+  if (!news.data?.length) return null
   return (
     <section className="border-t bg-secondary py-14 md:py-20">
       <div className="mx-auto max-w-5xl px-5">
         <HeadC title={t.nav.news} />
-        <p className="mt-4 text-sm leading-loose text-muted-foreground">
+        <p className="mt-4 text-base leading-loose text-muted-foreground">
           <Phrases text={t.news.lead} />
         </p>
         <div className="mt-8">
@@ -271,7 +274,7 @@ export function PageTitle({
         <div className="mx-auto max-w-5xl px-5">
           <p className="text-xs text-muted-foreground">
             <Link to={pagePath(lang)} className="hover:text-primary">
-              TOP
+              {t.nav.home}
             </Link>
             <span className="mx-2">/</span>
             {title}
@@ -281,7 +284,7 @@ export function PageTitle({
             <Lines text={title} />
           </h1>
           {lead && (
-            <p className="mt-6 max-w-3xl text-sm leading-loose text-muted-foreground md:text-base">
+            <p className="mt-6 max-w-3xl text-base leading-loose text-muted-foreground">
               <Phrases text={lead} />
             </p>
           )}
@@ -311,9 +314,9 @@ export function IndexC({ items }: { items: { id: string; label: string; count?: 
         <li key={i.id}>
           <a
             href={`#${i.id}`}
-            className="inline-flex h-10 items-center gap-1.5 border bg-background px-4 text-sm transition hover:border-primary hover:text-primary"
+            className="inline-flex min-h-10 items-center gap-1.5 border bg-background px-4 py-2 text-sm transition hover:border-primary hover:text-primary"
           >
-            {i.label}
+            <Phrases text={i.label} />
             {i.count != null && <span className="text-xs text-muted-foreground">({i.count})</span>}
             <Icon name="chevronDown" className="size-3.5 text-muted-foreground" />
           </a>

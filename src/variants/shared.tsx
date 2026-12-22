@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { photos as P } from '../assets/photos'
-import { Icon, Phrases } from '../components/ui'
+import { Icon, Phrases, InnName } from '../components/ui'
 import { contents, languages, sitePages, type LangCode, type SitePage } from '../i18n'
 
 export type Variant = 'a' | 'b'
@@ -37,17 +37,21 @@ export const orderC = (['cuisine', 'rooms', 'plans', 'facilities', 'onsen', 'sig
 /** 画面の短い言葉（日本語・英語）。英語の見出しやラベルは日本語のページには出さない */
 const W = {
   guideA: ['基本情報', 'Information'],
-  sightseeingA: ['楽しみ', 'Things to do'],
+  sightseeingA: ['周辺の楽しみ', 'Things to do'],
   sightseeingB: ['過ごし方', 'Experiences'],
   accessB: ['アクセス・お問い合わせ', 'Access & contact'],
   details: ['詳細', 'Details'],
+  sightseeingMoreA: ['周辺の楽しみを見る', 'See things to do nearby'],
+  accessMoreA: ['交通のご案内を見る', 'How to get here'],
+  guideMoreA: ['基本情報をすべて見る', 'See all information'],
   close: ['閉じる', 'Close'],
   photos: ['写真', 'Photos'],
   prev: ['前の写真', 'Previous photo'],
   next: ['次の写真', 'Next photo'],
-  roomBook: ['この部屋の予約に進む', 'Book this room'],
+  roomBook: ['このお部屋の空室を見る', 'Check availability for this room'],
   roomsAll: ['部屋一覧を見る', 'See all rooms'],
-  check: ['空室を確認する', 'Check availability'],
+  roomsOne: ['客室のご案内を見る', 'About the room'],
+  check: ['このお部屋の空室を見る', 'Check availability for this room'],
   searchBand: ['ご希望の日の空き状況をご覧いただけます。', 'See which dates are available.'],
   phoneBand: ['お電話でもご予約いただけます。', 'You can also book by phone.'],
   address: ['所在地', 'Address'],
@@ -60,23 +64,30 @@ const W = {
   gallery: ['フォトギャラリー', 'Photo gallery'],
   basicInfo: ['基本情報', 'Information'],
   imageNote: ['写真はすべてイメージです。', 'All photos are sample images.'],
-  bookB: ['宿泊予約', 'Reserve'],
+  bookB: ['空室を見る', 'Check availability'],
   phoneBook: ['お電話でのご予約', 'Book by phone'],
   home: ['トップ', 'Home'],
-  story: ['ストーリー', 'Story'],
+  story: ['コンセプト', 'Story'],
   roomsAllB: ['全ての客室を見る', 'View all rooms'],
-  reserveB: ['宿泊予約', 'Reserve'],
-  moreB: ['詳細はこちら', 'Discover more'],
-  bookHereB: ['ご予約はこちら', 'Reserve your stay'],
+  reserveB: ['空室を見る', 'Check availability'],
+  reserveLabelB: ['ご予約', 'Reservations'],
+  moreB: ['を見る', 'Discover more'],
+  bookHereB: ['空室を見る', 'Check availability'],
   plansB: ['宿泊プラン', 'Offers'],
   plansText: ['ご希望の日の空き状況と、料金をご覧いただけます。', 'See available dates and rates.'],
-  mapLink: ['マップへ', 'Open map'],
+  mapLink: ['Google マップで開く', 'Open in Google Maps'],
   accessTo: ['へのアクセス', 'Getting to '],
   more: ['もっと見る', 'View more'],
-  dining: ['ダイニング', 'Dining'],
-  experience: ['体験', 'Experiences'],
+  dining: ['お食事', 'Dining'],
+  experience: ['過ごし方', 'Experiences'],
+  guideLeadA: ['チェックインの時間など、お泊まりの前に知っておいていただきたいことです。', 'Check-in times, payment and other basic information.'],
   stay: ['宿泊', 'Stay'],
 } as const
+
+/** B案の「〜を見る」のリンク（行き先の名前を入れる。英語は Discover more） */
+export function seeMore(lang: LangCode, label: string) {
+  return lang === 'ja' ? `${label}${W.moreB[0]}` : W.moreB[1]
+}
 
 export function w(lang: LangCode, key: keyof typeof W) {
   return W[key][lang === 'ja' ? 0 : 1]
@@ -165,8 +176,8 @@ export function usePageSetup(lang: LangCode) {
 /** 見本サイトであることの表示（すべてのページで必ず出す） */
 export function DemoNotice({ lang }: { lang: LangCode }) {
   return (
-    <p className="bg-ink px-5 py-2 text-center text-[11px] leading-relaxed text-ink-foreground/90 md:text-xs">
-      <Phrases text={`${contents[lang].demo.notice}${w(lang, 'imageNote')}`} />
+    <p className="bg-ink px-5 py-2 text-center text-xs leading-relaxed text-ink-foreground/90">
+      <Phrases text={`${contents[lang].demo.notice}${lang === 'ja' ? '' : ' '}${w(lang, 'imageNote')}`} />
     </p>
   )
 }
@@ -200,9 +211,10 @@ export function MobileBar({ lang, v }: { lang: LangCode; v: Variant }) {
   const t = contents[lang]
   if (v === 'b')
     return (
-      <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[3.5rem_1fr] pb-[env(safe-area-inset-bottom)] md:hidden">
-        <a href={`tel:${t.reserve.phone}`} aria-label={t.ui.call} className="flex h-14 items-center justify-center bg-foreground/80 text-background">
+      <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[4.5rem_1fr] pb-[env(safe-area-inset-bottom)] md:hidden">
+        <a href={`tel:${t.reserve.phone}`} aria-label={t.ui.call} className="flex h-14 flex-col items-center justify-center gap-0.5 bg-[color-mix(in_oklab,var(--color-foreground)_80%,var(--color-background))] text-xs text-background">
           <Icon name="phone" className="size-[18px]" />
+          {lang === 'ja' ? '電話' : 'Call'}
         </a>
         <Link to={variantPath(lang, v, 'reserve')} className="flex h-14 items-center justify-center bg-foreground text-[13px] tracking-[0.3em] text-background">
           {w(lang, 'bookB')}
@@ -212,15 +224,16 @@ export function MobileBar({ lang, v }: { lang: LangCode; v: Variant }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 bg-background px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border),0_-10px_30px_-14px_rgb(0_0_0/0.2)] md:hidden">
       <a href={`tel:${t.reserve.phone}`} className="min-w-0 flex-1 leading-tight">
-        <span className="block text-[10px] tracking-[0.08em] text-muted-foreground">{w(lang, 'phoneBook')}</span>
-        <span className="mt-0.5 flex items-center gap-1.5 font-display text-[17px] tracking-[0.06em] whitespace-nowrap">
+        <span className="block text-xs tracking-[0.08em] text-muted-foreground">{w(lang, 'phoneBook')}</span>
+        {/* 英語のページは +81 から始まり長いので、字を小さく・字間を詰めて番号が切れないようにする */}
+        <span className={`mt-0.5 flex items-center gap-1.5 font-display whitespace-nowrap ${lang === 'ja' ? 'text-[17px] tracking-[0.06em]' : 'text-[14px] tracking-normal'}`}>
           <Icon name="phone" className="size-3.5 shrink-0" />
           {t.reserve.phone}
         </span>
       </a>
       <Link
         to={variantPath(lang, v, 'reserve')}
-        className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-sm bg-accent px-6 text-sm font-bold tracking-[0.1em] text-accent-foreground active:brightness-95"
+        className={`flex h-12 shrink-0 items-center justify-center gap-2 rounded-sm bg-accent text-sm font-bold text-accent-foreground active:brightness-95 ${lang === 'ja' ? 'px-6 tracking-[0.1em]' : 'px-4 tracking-normal'}`}
       >
         <Icon name="search" className="size-4" />
         {t.ui.reserveCta}
@@ -241,6 +254,7 @@ export function MenuSheet({
   reserveTo,
   langTo,
   tone = 'light',
+  quietReserve = false,
 }: {
   lang: LangCode
   open: boolean
@@ -249,6 +263,8 @@ export function MenuSheet({
   reserveTo: string
   langTo?: string
   tone?: 'light' | 'dark'
+  /** B案：予約のボタンを差し色ではなく、画面下の帯と同じ落ち着いた色にする */
+  quietReserve?: boolean
 }) {
   const t = contents[lang]
   const other = languages.find((l) => l.code !== lang)
@@ -275,7 +291,7 @@ export function MenuSheet({
         <button type="button" onClick={onClose} aria-label={w(lang, 'close')} className="flex size-12 items-center justify-center">
           <Icon name="close" className="size-6" />
         </button>
-        <span className="font-serif text-[15px] tracking-[0.2em]">{t.innName}</span>
+        <span className="font-serif text-[15px] tracking-[0.2em]"><InnName name={t.innName} /></span>
         <span className="size-12" aria-hidden="true" />
       </div>
       <nav className="mx-auto w-full max-w-md flex-1 px-8 pt-6 pb-10">
@@ -292,7 +308,7 @@ export function MenuSheet({
         <Link
           to={reserveTo}
           onClick={onClose}
-          className="mt-10 flex h-13 items-center justify-center gap-2 bg-accent text-sm font-bold tracking-[0.14em] text-accent-foreground"
+          className={`mt-10 flex h-13 items-center justify-center gap-2 text-sm font-bold tracking-[0.14em] ${quietReserve ? 'bg-foreground text-background' : 'bg-accent text-accent-foreground'}`}
         >
           <Icon name="search" className="size-4" />
           {t.ui.reserveCta}

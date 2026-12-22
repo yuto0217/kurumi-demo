@@ -6,7 +6,7 @@
 import { pointPhotos } from '../variants/shared'
 import { Link } from 'react-router'
 import { photos as P } from '../assets/photos'
-import { formatYen } from '../booking/client'
+import { fill, formatYen } from '../booking/client'
 import { pick } from '../booking/content'
 import { roomTypes } from '../booking/rules'
 import { usePlans } from '../booking/useContent'
@@ -42,7 +42,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
                     <Lines text={pick(plan.name, lang)} />
                   </h2>
                   {pick(plan.desc, lang) && (
-                    <p className="mt-3 text-sm leading-loose text-muted-foreground">
+                    <p className="mt-3 text-base leading-loose text-muted-foreground">
                       <Phrases text={pick(plan.desc, lang)} />
                     </p>
                   )}
@@ -50,7 +50,8 @@ export function PlansPage({ lang }: { lang: LangCode }) {
                     <span>{roomName(plan.room)}</span>
                     <span className="inline-flex items-center gap-1">
                       <Icon name="users" className="size-3.5" />
-                      {rule.minGuests}〜{rule.maxGuests}
+                      {/* 定員（「1〜4名」。同じ数なら「2名」） */}
+                      {Number(rule.minGuests) === Number(rule.maxGuests) ? fill(t.booking.guestsUnit, { n: rule.maxGuests }) : `${rule.minGuests}〜${fill(t.booking.guestsUnit, { n: rule.maxGuests })}`}
                     </span>
                   </p>
                 </div>
@@ -71,7 +72,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
             )
           })}
         </ul>
-        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">※ {t.plans.note}</p>
+        <p className="mt-6 text-sm leading-relaxed text-muted-foreground"><Phrases text={`※ ${t.plans.note}`} /></p>
       </div>
     </SiteFrame>
   )
@@ -113,7 +114,7 @@ export function SightseeingPage({ lang }: { lang: LangCode }) {
                   {/* 距離が分からないとき（空欄）は出さない */}
                   {spot.distance && <p className="mt-1 text-xs text-primary">{spot.distance}</p>}
                   {spot.text && (
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-2 text-base leading-relaxed text-muted-foreground">
                       <Phrases text={spot.text} />
                     </p>
                   )}
@@ -131,7 +132,7 @@ export function SightseeingPage({ lang }: { lang: LangCode }) {
               </p>
             )}
             <div className="mt-6">
-              <KeyTable rows={s.course.steps.map((step) => ({ label: step.title, value: step.time }))} labelWidth="18rem" />
+              <KeyTable rows={s.course.steps.map((step) => ({ label: step.title, value: [step.time, step.text].filter(Boolean).join(lang === 'ja' ? '　' : ' · ') }))} labelWidth="18rem" />
             </div>
           </section>
         )}
@@ -162,7 +163,7 @@ export function GuidePageView({ lang }: { lang: LangCode }) {
             {g.before.map((b) => (
               <div key={b.title}>
                 <HeadC title={b.title} as="h3" />
-                <p className="mt-3 text-sm leading-loose text-muted-foreground">
+                <p className="mt-3 text-base leading-loose text-muted-foreground">
                   <Phrases text={b.text} />
                 </p>
               </div>
@@ -183,7 +184,7 @@ export function GuidePageView({ lang }: { lang: LangCode }) {
               <KeyTable rows={g.cancel.items} labelWidth="10rem" />
             </div>
           )}
-          {g.cancel.note && <p className="mt-4 text-xs leading-relaxed text-muted-foreground">※ {g.cancel.note}</p>}
+          {g.cancel.note && <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><Phrases text={`※ ${g.cancel.note}`} /></p>}
         </section>
         <div className="border bg-secondary p-6 text-center">
           <p className="font-serif text-lg">{t.reserve.heading}</p>
@@ -232,7 +233,7 @@ export function AccessPage({ lang }: { lang: LangCode }) {
           {[a.parking, a.shuttle].map((item) => (
             <div key={item.heading}>
               <HeadC title={item.heading} />
-              <p className="mt-4 text-sm leading-loose text-muted-foreground">
+              <p className="mt-4 text-base leading-loose text-muted-foreground">
                 <Phrases text={item.text} />
               </p>
             </div>
@@ -268,7 +269,7 @@ export function FaqPage({ lang }: { lang: LangCode }) {
                       <Phrases text={it.q} />
                     </span>
                   </dt>
-                  <dd className="mt-2 flex gap-3 text-sm leading-loose text-muted-foreground">
+                  <dd className="mt-2 flex gap-3 text-base leading-loose text-muted-foreground">
                     <span aria-hidden="true" className="font-display text-primary">
                       A
                     </span>
@@ -311,7 +312,7 @@ export function StoryPage({ lang }: { lang: LangCode }) {
                     <Lines text={c.title} />
                   </h2>
                   {c.body.map((b) => (
-                    <p key={b} className="mt-4 text-sm leading-loose text-muted-foreground">
+                    <p key={b} className="mt-4 text-base leading-loose text-muted-foreground">
                       <Phrases text={b} />
                     </p>
                   ))}
