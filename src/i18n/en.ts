@@ -93,7 +93,7 @@ export const en: Content = {
         body: ['There are two baths you can lock from inside for private use. The basement lounge (about 16 tatami mats) has a large sofa and an 80-inch screen. You can book it privately for films or karaoke for a fee.'],
       },
       {
-        title: 'Slopes in winter, sky and forest in summer',
+        title: 'Skiing in winter, balloon rides and forest fun in summer',
         body: ['In winter, head for the slopes of Hakuba Goryu and Hakuba47. The ski shuttle stop is about 1 minute on foot. In summer there are tethered hot-air balloon rides, stargazing tours and guided beetle-catching walks.'],
       },
     ],
@@ -310,7 +310,7 @@ export const en: Content = {
         plans: { title: 'A night at Kurumi in Hakuba Goryu', text: 'Stay with dinner and breakfast, or with breakfast only. Check rates and availability for your dates here.' },
         cuisine: { title: 'Garden vegetables, Italian and French style', text: 'Starters, pizza, pasta and a meat dish on large platters, ending with a homemade dessert.' },
         facilities: { title: 'Private baths and a basement lounge', text: 'There are two baths for private use. The basement lounge has a large sofa and an 80-inch screen.' },
-        sightseeing: { title: 'To the slopes in winter, to the sky in summer', text: 'In winter, Hakuba Goryu ski resort is about 2 minutes by car. In summer, rise into the sky on a hot-air balloon, or join a stargazing tour at night.' },
+        sightseeing: { title: 'Skiing in winter, balloon rides in summer', text: 'In winter, Hakuba Goryu ski resort is about 2 minutes by car. In summer, rise into the sky on a hot-air balloon, or join a stargazing tour at night.' },
       },
     },
     c: {
